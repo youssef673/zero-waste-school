@@ -1,0 +1,3078 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1a5c2a">
+  <meta name="description" content="Zero Waste School — sostenibilità, Goal 12 e 15, sfide eco a scuola">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Zero Waste">
+  <title>Zero Waste School</title>
+  <link rel="manifest" id="pwaManifestLink" href="#">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+:root {
+  --green: #1a5c2a;
+  --orange: #e8580a;
+  --bg: #f0f4f0;
+  --white: #ffffff;
+  --text: #18311f;
+  --muted: #6d7c71;
+  --border: rgba(26, 92, 42, 0.12);
+  --shadow: 0 20px 50px rgba(26, 92, 42, 0.12);
+  --surface-2: #f9fcf9;
+  --input-bg: #fbfdfb;
+}
+[data-theme="dark"] {
+  --green: #5cb85c;
+  --orange: #ff9a56;
+  --bg: #0d160f;
+  --white: #152118;
+  --text: #e8f0ea;
+  --muted: #9aaa9c;
+  --border: rgba(92, 184, 92, 0.2);
+  --shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+  --surface-2: #1a2a1f;
+  --input-bg: #1e2e22;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: "Inter", sans-serif;
+  background: radial-gradient(circle at top left, rgba(232, 88, 10, 0.12), transparent 25%),
+    radial-gradient(circle at bottom right, rgba(26, 92, 42, 0.15), transparent 30%), var(--bg);
+  color: var(--text);
+  position: relative;
+}
+#leafCanvas {
+  position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; opacity: 0.55;
+}
+#loadingScreen {
+  position: fixed; inset: 0; z-index: 300;
+  background: linear-gradient(160deg, #0d2818 0%, #1a5c2a 45%, #0d2818 100%);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px;
+  color: #fff; transition: opacity 0.6s ease, visibility 0.6s;
+}
+#loadingScreen.hidden-load { opacity: 0; visibility: hidden; pointer-events: none; }
+.load-logo { font-size: clamp(2rem, 5vw, 2.75rem); font-weight: 800; letter-spacing: -0.02em; text-align: center; }
+.load-bar-wrap { width: min(280px, 80vw); height: 8px; border-radius: 999px; background: rgba(255,255,255,0.15); overflow: hidden; }
+.load-bar-fill {
+  height: 100%; width: 0%; border-radius: 999px;
+  background: linear-gradient(90deg, #e8580a, #ffd166);
+  animation: loadBar 2s ease forwards;
+}
+@keyframes loadBar { 0% { width: 0%; } 100% { width: 100%; } }
+.svg-deco {
+  position: fixed; bottom: 0; left: 0; width: min(220px, 40vw); height: auto; z-index: 0; pointer-events: none; opacity: 0.35;
+}
+[data-theme="dark"] .svg-deco { opacity: 0.2; }
+.tree-grow { transform-origin: bottom center; animation: treeGrow 4s ease-in-out infinite alternate; }
+@keyframes treeGrow { from { transform: scaleY(0.96); } to { transform: scaleY(1.04); } }
+.leaf-fall { animation: leafDrift 5s linear infinite; }
+@keyframes leafDrift { 0% { transform: translateY(0) rotate(0deg); opacity: 0.9; } 100% { transform: translateY(12px) rotate(8deg); opacity: 0.6; } }
+.card, .login-card, .modal-card {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(26, 92, 42, 0.14);
+}
+[data-theme="dark"] .card, [data-theme="dark"] .login-card, [data-theme="dark"] .modal-card {
+  background: rgba(21, 33, 24, 0.78);
+  border-color: rgba(92, 184, 92, 0.2);
+}
+.primary-btn, .ghost-btn, .icon-btn, .password-toggle, .quiz-option, .avatar-choice, .check-item, .action-btn {
+  position: relative; overflow: hidden;
+}
+.ripple-dot {
+  position: absolute; border-radius: 50%; background: rgba(255,255,255,0.45); transform: scale(0);
+  animation: ripple 0.55s ease-out forwards; pointer-events: none;
+}
+@keyframes ripple { to { transform: scale(8); opacity: 0; } }
+.card:hover, .login-card:hover { box-shadow: 0 24px 56px rgba(26, 92, 42, 0.16); transform: translateY(-2px); }
+.view.active main .card { transition: box-shadow 0.35s ease, transform 0.35s ease; }
+.section-cinematic { animation: cinematicIn 0.65s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes cinematicIn { from { opacity: 0; transform: translateY(28px) scale(0.98); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+.ecobot-fab {
+  position: fixed; right: 20px; bottom: 20px; z-index: 240;
+  width: 62px; height: 62px; border-radius: 50%; border: none; cursor: pointer;
+  background: linear-gradient(135deg, #1a5c2a, #2f8a45); color: #fff; font-size: 28px;
+  box-shadow: 0 12px 32px rgba(26, 92, 42, 0.45); animation: fabPulse 2.2s ease-in-out infinite;
+}
+@keyframes fabPulse { 0%, 100% { transform: scale(1); box-shadow: 0 12px 32px rgba(26, 92, 42, 0.45); } 50% { transform: scale(1.05); box-shadow: 0 16px 40px rgba(232, 88, 10, 0.35); } }
+.ecobot-panel {
+  position: fixed; right: 20px; bottom: 92px; z-index: 241; width: min(100vw - 40px, 380px); height: min(70vh, 480px);
+  display: none; flex-direction: column; border-radius: 22px; overflow: hidden;
+  background: rgba(255,255,255,0.88); backdrop-filter: blur(14px); border: 1px solid rgba(26,92,42,0.15);
+  box-shadow: var(--shadow);
+}
+[data-theme="dark"] .ecobot-panel { background: rgba(21,33,24,0.92); }
+.ecobot-panel.open { display: flex; }
+.ecobot-head {
+  background: linear-gradient(135deg, #1a5c2a, #2f8a45); color: #fff; padding: 14px 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.ecobot-avatar { font-size: 26px; animation: talkBounce 1.2s ease-in-out infinite; }
+@keyframes talkBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+.ecobot-messages { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
+.msg { max-width: 92%; padding: 10px 12px; border-radius: 14px; line-height: 1.45; }
+.msg.bot { align-self: flex-start; background: rgba(26,92,42,0.1); }
+.msg.user { align-self: flex-end; background: rgba(232,88,10,0.15); }
+.typing-dots { display: inline-flex; gap: 4px; padding: 8px 12px; background: rgba(26,92,42,0.08); border-radius: 12px; }
+.typing-dots span { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: blink 1.2s infinite ease-in-out; }
+.typing-dots span:nth-child(2) { animation-delay: 0.15s; }
+.typing-dots span:nth-child(3) { animation-delay: 0.3s; }
+@keyframes blink { 0%, 80%, 100% { opacity: 0.25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-2px); } }
+.ecobot-foot { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--border); }
+.ecobot-foot input { flex: 1; }
+.ecobot-key { font-size: 11px; width: 100%; margin-top: 6px; opacity: 0.85; }
+.install-banner {
+  position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 230;
+  padding: 14px 16px; border-radius: 18px; display: none; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  background: rgba(26,92,42,0.92); color: #fff; box-shadow: 0 16px 40px rgba(0,0,0,0.2);
+}
+.install-banner.show { display: flex; }
+.photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+.photo-tile { border-radius: 14px; overflow: hidden; border: 1px solid var(--border); background: var(--surface-2); }
+.photo-tile img { width: 100%; height: 120px; object-fit: cover; display: block; }
+.photo-tile figcaption { padding: 8px; font-size: 11px; color: var(--muted); }
+.profile-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.link-btn { background: none; border: none; color: var(--orange); font-weight: 700; cursor: pointer; text-decoration: underline; padding: 0; }
+.timer-display {
+  font-size: clamp(2rem, 6vw, 3rem); font-weight: 800; font-variant-numeric: tabular-nums;
+  text-align: center; color: var(--orange); letter-spacing: 0.06em;
+}
+.school-map-wrap { overflow: auto; border-radius: 18px; }
+.school-map { width: 100%; max-width: 520px; display: block; margin: 0 auto; color: var(--text); }
+.map-point { cursor: pointer; stroke: #fff; stroke-width: 2px; transition: opacity 0.2s ease, filter 0.2s ease; }
+.map-point:hover { opacity: 0.92; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.25)); }
+.link-list { margin: 0; padding-left: 20px; line-height: 1.7; font-size: 14px; }
+.link-list a { color: var(--green); font-weight: 600; }
+.video-links { display: flex; flex-wrap: wrap; gap: 10px; }
+.projects-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+@media print {
+  body * { visibility: hidden !important; }
+  #printReport, #printReport *, #printInfographic, #printInfographic * { visibility: visible !important; }
+  #printReport, #printInfographic { position: absolute; left: 0; top: 0; width: 100%; background: #fff; color: #18311f; padding: 24px; }
+}
+#scrollProgress {
+  position: fixed; top: 0; left: 0; height: 4px; width: 0%;
+  z-index: 200;
+  background: linear-gradient(90deg, var(--green), var(--orange), #2f8a45);
+  transition: width 0.08s ease-out;
+}
+button, input, select, textarea { font: inherit; }
+.app-shell { min-height: 100vh; padding: 24px; padding-top: 28px; position: relative; z-index: 1; }
+.view.hidden, .hidden { display: none !important; }
+.view.active { display: block; animation: viewEnter 0.4s ease; }
+@keyframes viewEnter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.io-reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.55s ease, transform 0.55s ease; }
+.io-reveal.is-visible { opacity: 1; transform: translateY(0); }
+.card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  box-shadow: var(--shadow);
+}
+.login-card { width: min(100%, 460px); margin: 8vh auto; padding: 32px; }
+.brand-lockup { display: flex; align-items: center; gap: 16px; }
+.brand-lockup.compact strong { display: block; }
+.brand-icon {
+  width: 64px; height: 64px; border-radius: 20px;
+  background: linear-gradient(135deg, var(--green), #2f8a45);
+  color: #fff; display: grid; place-items: center; font-size: 30px;
+}
+.eyebrow { margin: 0 0 4px; color: var(--orange); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+h1, h2, h3, p { margin-top: 0; }
+.muted { color: var(--muted); }
+.stack { display: grid; gap: 14px; }
+.field { display: grid; gap: 8px; }
+input, select, textarea {
+  width: 100%; border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px;
+  background: var(--input-bg); color: var(--text); outline: none;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--orange); transform: translateY(-1px); }
+.password-wrap { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: stretch; }
+.password-toggle {
+  border: 1px solid var(--border); border-radius: 16px; min-width: 48px;
+  background: rgba(26, 92, 42, 0.08); color: var(--green); font-size: 18px; cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+[data-theme="dark"] .password-toggle { background: rgba(92, 184, 92, 0.15); color: var(--green); }
+.password-toggle:hover { transform: translateY(-2px); background: rgba(232, 88, 10, 0.12); }
+.primary-btn, .ghost-btn, .icon-btn {
+  border: none; border-radius: 16px; padding: 13px 18px; font-weight: 700; cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+.icon-btn {
+  width: 44px; height: 44px; padding: 0; display: grid; place-items: center;
+  background: rgba(26, 92, 42, 0.08); color: var(--green); font-size: 20px;
+}
+[data-theme="dark"] .icon-btn { background: rgba(92, 184, 92, 0.12); }
+.primary-btn { background: linear-gradient(135deg, var(--orange), #ff7d34); color: white; }
+.ghost-btn { background: rgba(26, 92, 42, 0.08); color: var(--green); }
+[data-theme="dark"] .ghost-btn { background: rgba(92, 184, 92, 0.12); }
+.primary-btn:hover, .ghost-btn:hover, .icon-btn:hover, .check-item:hover, .avatar-choice:hover,
+.announcement-item:hover, .leaderboard-item:hover, .stat-card:hover, .glossary-card:hover { transform: translateY(-2px); }
+.small-btn { padding: 10px 14px; }
+.error-text { color: #ff6b6b; font-size: 14px; }
+.demo-credentials { margin-top: 22px; padding: 14px; border-radius: 16px; background: rgba(26, 92, 42, 0.06); font-size: 14px; }
+.navbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+.nav-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.pill, .chip {
+  padding: 10px 14px; border-radius: 999px; background: rgba(26, 92, 42, 0.08); color: var(--green); font-weight: 700;
+}
+[data-theme="dark"] .pill { background: rgba(92, 184, 92, 0.12); }
+.pill.accent, .chip { background: rgba(232, 88, 10, 0.12); color: var(--orange); }
+.notif-wrap { position: relative; }
+.notif-badge {
+  position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 5px;
+  border-radius: 999px; background: #e03131; color: #fff; font-size: 11px; font-weight: 800;
+  display: grid; place-items: center;
+}
+.notif-dropdown {
+  position: absolute; right: 0; top: calc(100% + 10px); width: min(92vw, 340px); max-height: 320px; overflow-y: auto;
+  background: var(--white); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow);
+  padding: 10px; z-index: 100; display: none;
+}
+.notif-dropdown.open { display: block; }
+.notif-item { padding: 10px 12px; border-radius: 12px; font-size: 14px; border-bottom: 1px solid var(--border); }
+.notif-item:last-child { border-bottom: none; }
+.notif-item.unread { background: rgba(232, 88, 10, 0.08); }
+.notif-empty { padding: 16px; text-align: center; color: var(--muted); font-size: 14px; }
+.dashboard-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.admin-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.full-span { grid-column: 1 / -1; }
+.section-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 18px; flex-wrap: wrap; }
+.profile-card, .challenge-card, .card { padding: 24px; }
+.profile-top { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.avatar-lg {
+  width: 84px; height: 84px; border-radius: 24px; display: grid; place-items: center; font-size: 38px;
+  background: rgba(26, 92, 42, 0.1);
+}
+.label-inline { margin: 18px 0 8px; font-size: 14px; font-weight: 600; }
+.avatar-options { display: flex; gap: 12px; flex-wrap: wrap; }
+.avatar-choice {
+  width: 52px; height: 52px; border-radius: 16px; border: 1px solid var(--border); background: var(--white);
+  font-size: 24px; cursor: pointer; transition: 0.2s ease;
+}
+.avatar-choice.active { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(232, 88, 10, 0.12); }
+.stats-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 18px; }
+.stats-row.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.mini-stat, .stat-card {
+  padding: 16px; border-radius: 18px;
+  background: linear-gradient(180deg, var(--white), var(--surface-2)); border: 1px solid var(--border);
+}
+.mini-stat strong, .stat-card strong { display: block; margin-top: 8px; font-size: 22px; }
+.level-bar-wrap { margin-top: 12px; }
+.level-bar {
+  height: 10px; border-radius: 999px; background: var(--border); overflow: hidden;
+}
+.level-bar > div {
+  height: 100%; border-radius: 999px;
+  background: linear-gradient(90deg, var(--green), var(--orange)); transition: width 0.4s ease;
+}
+.badge-list { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+.badge {
+  padding: 8px 12px; border-radius: 999px; background: rgba(232, 88, 10, 0.12); color: var(--orange);
+  font-size: 14px; font-weight: 700;
+}
+.badge.badge-pop { animation: badgePop 0.7s ease; }
+@keyframes badgePop {
+  0% { transform: scale(0.6); opacity: 0; }
+  50% { transform: scale(1.08); }
+  100% { transform: scale(1); opacity: 1; }
+}
+.checklist { display: grid; gap: 12px; }
+.challenge-row { display: grid; gap: 8px; margin-bottom: 4px; }
+.check-item {
+  display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 18px;
+  background: var(--surface-2); border: 1px solid var(--border); cursor: pointer; transition: 0.2s ease;
+}
+.check-item.done { background: rgba(26, 92, 42, 0.12); }
+.check-mark {
+  width: 22px; height: 22px; border-radius: 7px; border: 2px solid var(--green);
+  display: grid; place-items: center; flex-shrink: 0;
+}
+.check-item.done .check-mark { background: var(--green); color: white; }
+.success-banner {
+  margin-top: 16px; padding: 16px; border-radius: 18px;
+  background: linear-gradient(135deg, rgba(26, 92, 42, 0.12), rgba(232, 88, 10, 0.15));
+  animation: pulse 1s ease-in-out 2;
+}
+.chart { display: flex; align-items: end; gap: 12px; min-height: 220px; }
+.bar-wrap { flex: 1; display: grid; gap: 10px; align-items: end; }
+.bar {
+  min-height: 20px; border-radius: 18px 18px 8px 8px;
+  background: linear-gradient(180deg, var(--orange), var(--green)); transition: height 0.35s ease;
+}
+.bar-label, .bar-value { text-align: center; font-size: 13px; }
+.leaderboard, .announcement-list { display: grid; gap: 12px; }
+.leaderboard-item, .announcement-item {
+  display: flex; justify-content: space-between; gap: 16px; align-items: center; padding: 14px 16px;
+  border-radius: 18px; border: 1px solid var(--border); background: var(--surface-2); transition: 0.2s ease;
+}
+.leaderboard-item.current-user { border-color: var(--orange); background: rgba(232, 88, 10, 0.1); }
+.leaderboard-gap { margin: 16px 0 8px; font-size: 13px; font-weight: 600; }
+.stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.chart-admin { position: relative; height: 260px; max-width: 100%; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 14px 12px; border-bottom: 1px solid var(--border); }
+.table-actions { display: flex; gap: 8px; align-items: center; }
+.action-btn {
+  border: none; background: rgba(26, 92, 42, 0.08); color: var(--green);
+  width: 36px; height: 36px; border-radius: 12px; cursor: pointer;
+}
+.modal {
+  position: fixed; inset: 0; display: grid; place-items: center; z-index: 50;
+}
+.modal-backdrop { position: absolute; inset: 0; background: rgba(9, 24, 12, 0.55); backdrop-filter: blur(4px); }
+.modal-card { position: relative; z-index: 1; width: min(92vw, 480px); padding: 24px; }
+.fact-box {
+  padding: 16px; border-radius: 18px; border: 1px dashed var(--orange); background: rgba(232, 88, 10, 0.06);
+  font-size: 15px; line-height: 1.5;
+}
+.quiz-option {
+  text-align: left; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--border);
+  background: var(--surface-2); cursor: pointer; transition: 0.2s;
+}
+.quiz-option:hover { border-color: var(--orange); }
+.quiz-option.selected { border-color: var(--green); background: rgba(26, 92, 42, 0.12); }
+.quiz-result { margin-top: 14px; padding: 14px; border-radius: 16px; background: rgba(26, 92, 42, 0.1); }
+.glossary-grid { display: grid; gap: 12px; }
+.glossary-card {
+  border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px; cursor: pointer;
+  background: var(--surface-2); transition: 0.2s;
+}
+.glossary-card.open { border-color: var(--orange); }
+.glossary-card h4 { margin: 0 0 6px; }
+.glossary-def { display: none; margin-top: 8px; font-size: 14px; color: var(--muted); line-height: 1.5; }
+.glossary-card.open .glossary-def { display: block; }
+.calendar-head { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 8px; font-size: 12px; font-weight: 700; color: var(--muted); text-align: center; }
+.calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+.cal-cell {
+  min-height: 72px; border-radius: 14px; border: 1px solid var(--border); padding: 8px; font-size: 12px;
+  background: var(--surface-2); position: relative;
+}
+.cal-cell.empty { background: transparent; border: none; }
+.cal-cell.has-activity { background: rgba(26, 92, 42, 0.2); border-color: var(--green); }
+.cal-cell.future { background: rgba(232, 88, 10, 0.08); }
+.cal-cell .day-num { font-weight: 800; font-size: 13px; }
+.cal-hint { font-size: 10px; color: var(--muted); margin-top: 4px; line-height: 1.25; max-height: 48px; overflow: hidden; }
+.class-lb { display: grid; gap: 10px; }
+.class-lb-row {
+  display: flex; justify-content: space-between; align-items: center; padding: 12px 14px;
+  border-radius: 16px; border: 1px solid var(--border); background: var(--surface-2);
+}
+.class-lb-row.top { border-color: var(--orange); background: rgba(232, 88, 10, 0.08); }
+.inline-form { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.inline-form input { flex: 1; min-width: 140px; }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.02); } }
+@media (max-width: 960px) {
+  .dashboard-grid, .admin-grid, .stats-grid { grid-template-columns: 1fr; }
+  .stats-row.four { grid-template-columns: repeat(2, 1fr); }
+  .navbar, .section-head { align-items: flex-start; }
+}
+@media (max-width: 640px) {
+  .app-shell { padding: 16px; padding-top: 22px; }
+  .login-card, .card { padding: 20px; }
+  .stats-row { grid-template-columns: 1fr; }
+}
+  </style>
+</head>
+<body>
+  <canvas id="leafCanvas" aria-hidden="true"></canvas>
+  <svg class="svg-deco" viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <g class="tree-grow">
+      <rect x="88" y="40" width="24" height="70" fill="#1a5c2a" rx="4"/>
+      <circle cx="100" cy="35" r="28" fill="#2f8a45"/>
+      <circle cx="82" cy="48" r="16" fill="#3a9d55"/>
+      <circle cx="118" cy="48" r="14" fill="#3a9d55"/>
+    </g>
+    <g class="leaf-fall" style="transform-origin:100px 20px">
+      <path d="M100 5 L108 18 L100 22 L92 18 Z" fill="#e8580a" opacity="0.85"/>
+    </g>
+  </svg>
+  <div id="loadingScreen" aria-live="polite">
+    <div class="load-logo">Zero Waste School</div>
+    <div class="load-bar-wrap"><div class="load-bar-fill"></div></div>
+    <p style="opacity:0.85;font-size:14px;margin:0">Caricamento ecosistema digitale…</p>
+  </div>
+  <div id="scrollProgress" aria-hidden="true"></div>
+  <div class="app-shell">
+    <section id="loginView" class="view active">
+      <div class="login-card card">
+        <div class="brand-lockup">
+          <div class="brand-icon">♻️</div>
+          <div>
+            <p class="eyebrow">Eco Platform</p>
+            <h1>Zero Waste School</h1>
+          </div>
+        </div>
+        <p class="muted">Accedi con profilo studente, genitore o amministratore.</p>
+        <form id="loginForm" class="stack">
+          <label class="field">
+            <span>Email</span>
+            <input id="loginEmail" type="email" placeholder="nome@scuola.it" required>
+          </label>
+          <label class="field">
+            <span>Password</span>
+            <div class="password-wrap">
+              <input id="loginPassword" type="password" placeholder="Inserisci la password" required>
+              <button type="button" id="togglePassword" class="password-toggle small-btn" aria-label="Mostra o nascondi password" title="Mostra / nascondi">👁</button>
+            </div>
+          </label>
+          <button type="submit" class="primary-btn">Accedi</button>
+          <p id="loginError" class="error-text hidden">Credenziali non valide.</p>
+        </form>
+        <p class="muted" style="font-size:14px;margin:0">
+          <button type="button" class="link-btn" id="showRegisterBtn">Registrati</button>
+          ·
+          <button type="button" class="link-btn" id="showForgotBtn">Password dimenticata?</button>
+        </p>
+        <div class="demo-credentials">
+          <p><strong>Admin:</strong> admin@scuola.it / admin123</p>
+          <p><strong>Utente:</strong> studente@scuola.it / studente123</p>
+          <p><strong>Capoclasse:</strong> capoclasse@scuola.it / capoclasse123</p>
+          <p><strong>Genitore:</strong> genitore@scuola.it / genitore123</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="registerView" class="view hidden">
+      <div class="login-card card">
+        <div class="brand-lockup">
+          <div class="brand-icon">🌱</div>
+          <div><p class="eyebrow">Nuovo account</p><h1>Registrati</h1></div>
+        </div>
+        <form id="registerForm" class="stack">
+          <label class="field"><span>Nome completo</span><input id="regName" type="text" required maxlength="80"></label>
+          <label class="field"><span>Email</span><input id="regEmail" type="email" required></label>
+          <label class="field"><span>Password (min. 6 caratteri)</span><input id="regPassword" type="password" minlength="6" required></label>
+          <label class="field"><span>Classe</span>
+            <select id="regClass" required></select>
+          </label>
+          <p id="registerError" class="error-text hidden"></p>
+          <button type="submit" class="primary-btn">Crea account</button>
+          <button type="button" class="ghost-btn" id="backToLoginBtn">Torna al login</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="userView" class="view hidden">
+      <nav class="navbar">
+        <div class="brand-lockup compact">
+          <div class="brand-icon">🌍</div>
+          <div>
+            <p class="eyebrow">Zero Waste School</p>
+            <strong id="userDashboardTitle">Dashboard Utente</strong>
+          </div>
+        </div>
+        <div class="nav-actions">
+          <span id="userNavName" class="pill"></span>
+          <span id="userNavPoints" class="pill accent"></span>
+          <div class="notif-wrap">
+            <button type="button" class="icon-btn" id="notifToggleUser" aria-label="Notifiche">🔔</button>
+            <span id="notifBadgeUser" class="notif-badge hidden">0</span>
+            <div id="notifDropdownUser" class="notif-dropdown"></div>
+          </div>
+          <button type="button" class="icon-btn" id="themeToggleUser" title="Tema">🌙</button>
+          <button class="ghost-btn" data-action="logout">Logout</button>
+        </div>
+      </nav>
+
+      <main class="dashboard-grid section-cinematic">
+        <section class="card profile-card io-reveal">
+          <div class="section-head"><h2>Profilo</h2></div>
+          <div class="profile-top">
+            <div id="profileAvatar" class="avatar-lg"></div>
+            <div>
+              <h3 id="profileName"></h3>
+              <p id="profileClass" class="muted"></p>
+              <p id="profileEmail" class="muted"></p>
+              <p id="profileStreak" class="muted hidden"></p>
+            </div>
+          </div>
+          <div class="avatar-picker" id="avatarPickerWrap">
+            <p class="label-inline">Scegli avatar</p>
+            <div id="avatarOptions" class="avatar-options"></div>
+          </div>
+          <div class="level-bar-wrap" id="levelBlock">
+            <p class="label-inline" style="margin-top:0">Livello <span id="levelLabel"></span></p>
+            <div class="level-bar"><div id="levelBarFill" style="width:0%"></div></div>
+            <p class="muted" style="font-size:13px;margin:8px 0 0" id="levelSubtext"></p>
+          </div>
+          <label class="field" id="classEditWrap">
+            <span>Classe (modificabile)</span>
+            <div class="inline-form">
+              <input type="text" id="classEditInput" placeholder="es. 3A">
+              <button type="button" class="primary-btn small-btn" id="saveClassBtn">Salva classe</button>
+            </div>
+          </label>
+          <label class="field" id="teamEditWrap">
+            <span>Squadra eco (anche tra classi diverse)</span>
+            <div class="inline-form">
+              <select id="teamSelect"></select>
+              <button type="button" class="ghost-btn small-btn" id="saveTeamBtn">Salva squadra</button>
+            </div>
+          </label>
+          <div class="stats-row four" id="profileStatsRow">
+            <div class="mini-stat"><span>Eco-Points</span><strong id="profilePoints"></strong></div>
+            <div class="mini-stat"><span>Sfide totali</span><strong id="statTotalChallenges"></strong></div>
+            <div class="mini-stat"><span>Streak</span><strong id="statStreak"></strong></div>
+            <div class="mini-stat"><span>Posizione</span><strong id="statRank"></strong></div>
+          </div>
+          <div class="mini-stat" style="margin-top:12px">
+            <span>Badge sbloccati</span><strong id="profileBadgeCount"></strong>
+          </div>
+          <div id="badgeList" class="badge-list"></div>
+          <div class="profile-actions">
+            <button type="button" class="primary-btn small-btn" id="downloadReportBtn">📄 Scarica il mio Report Eco</button>
+            <button type="button" class="ghost-btn small-btn" id="whatsappShareBtn">🔗 Condividi su WhatsApp</button>
+          </div>
+        </section>
+
+        <section class="card io-reveal hidden" id="capoclassAnnounceCard">
+          <div class="section-head"><h2>Pubblica annuncio (Capoclasse)</h2></div>
+          <form id="capoclassAnnouncementForm" class="stack">
+            <input id="capoclassAnnTitle" type="text" placeholder="Titolo" required>
+            <textarea id="capoclassAnnText" rows="3" placeholder="Messaggio alla scuola" required></textarea>
+            <button type="submit" class="primary-btn small-btn">Pubblica in bacheca</button>
+          </form>
+        </section>
+
+        <section class="card challenge-card io-reveal">
+          <div class="section-head">
+            <h2>Sfida Settimanale</h2>
+            <span class="chip">+10 punti per azione</span>
+          </div>
+          <div id="challengeList" class="checklist"></div>
+          <div id="challengeCongrats" class="success-banner hidden">
+            Complimenti! Hai completato tutta la sfida settimanale e sbloccato un badge speciale.
+          </div>
+        </section>
+
+        <section class="card io-reveal">
+          <div class="section-head"><h2>⏱️ Timer sfida giornaliero</h2></div>
+          <p class="muted" style="margin-top:0">Tempo rimasto oggi per completare almeno un’azione green e alimentare lo streak 🔥</p>
+          <div id="dailyTimerDisplay" class="timer-display">--:--:--</div>
+        </section>
+
+        <section class="card full-span io-reveal">
+          <div class="section-head"><h2>🗺️ Mappa raccolta rifiuti</h2></div>
+          <p class="muted" style="margin-top:0">Clicca un punto per vedere cosa differenziare in quell’area della scuola (schema interattivo).</p>
+          <div class="school-map-wrap">
+            <svg class="school-map" viewBox="0 0 400 220" xmlns="http://www.w3.org/2000/svg" aria-label="Mappa scuola">
+              <rect x="8" y="8" width="384" height="204" rx="16" fill="rgba(26,92,42,0.08)" stroke="rgba(26,92,42,0.35)" stroke-width="2"/>
+              <text x="200" y="36" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor">Piano scuola</text>
+              <rect x="40" y="60" width="120" height="70" rx="8" fill="rgba(232,88,10,0.15)" stroke="#e8580a"/>
+              <text x="100" y="100" text-anchor="middle" font-size="11">Aule</text>
+              <rect x="200" y="60" width="150" height="55" rx="8" fill="rgba(26,92,42,0.12)" stroke="#1a5c2a"/>
+              <text x="275" y="92" text-anchor="middle" font-size="11">Palestra</text>
+              <rect x="200" y="130" width="150" height="60" rx="8" fill="rgba(47,138,69,0.15)" stroke="#2f8a45"/>
+              <text x="275" y="165" text-anchor="middle" font-size="11">Mensa</text>
+              <circle class="map-point" cx="100" cy="130" r="14" fill="#1a5c2a" data-map-title="Atrio principale" data-map-desc="Cassonetto carta e cartone 📦 — imballaggi puliti e appiattiti."/>
+              <circle class="map-point" cx="275" cy="75" r="14" fill="#e8580a" data-map-title="Palestra" data-map-desc="Plastica e lattine ♻️ — solo imballaggi vuoti."/>
+              <circle class="map-point" cx="275" cy="155" r="14" fill="#2f8a45" data-map-title="Mensa" data-map-desc="Organico 🍃 — resti di pasto e tovaglioli non plastificati."/>
+              <circle class="map-point" cx="360" cy="175" r="12" fill="#6d7c71" data-map-title="Ingresso laterale" data-map-desc="Indifferenziato — solo ciò che non è riciclabile."/>
+            </svg>
+          </div>
+        </section>
+
+        <section class="card io-reveal">
+          <div class="section-head"><h2>I Miei Progressi</h2></div>
+          <div id="progressChart" class="chart"></div>
+        </section>
+
+        <section class="card io-reveal">
+          <div class="section-head"><h2>Classifica studenti</h2></div>
+          <div id="leaderboardList" class="leaderboard"></div>
+        </section>
+
+        <section class="card io-reveal">
+          <div class="section-head"><h2>Sfida tra classi</h2></div>
+          <p class="muted" style="margin:0 0 12px">Somma Eco-Points per classe (solo studenti).</p>
+          <div id="classLeaderboard" class="class-lb"></div>
+        </section>
+
+        <section class="card io-reveal">
+          <div class="section-head">
+            <h2>Lo sapevi? 💡</h2>
+            <button type="button" class="ghost-btn small-btn" id="refreshFactBtn">Altro fatto</button>
+          </div>
+          <div id="factBox" class="fact-box"></div>
+        </section>
+
+        <section class="card io-reveal">
+          <div class="section-head"><h2>Quanto sei green?</h2></div>
+          <p class="muted" style="margin-top:0">5 domande: supera il 60% per +20 Eco-Points (una volta al mese).</p>
+          <div id="quizContainer" class="stack"></div>
+          <div id="quizResult" class="quiz-result hidden"></div>
+        </section>
+
+        <section class="card io-reveal full-span">
+          <div class="section-head"><h2>Glossario green</h2></div>
+          <div id="glossaryGrid" class="glossary-grid"></div>
+        </section>
+
+        <section class="card io-reveal full-span">
+          <div class="section-head"><h2>📰 Blog studenti</h2></div>
+          <p class="muted" style="margin-top:0">Scrivi un articolo breve sulle tue idee green a scuola.</p>
+          <form id="blogForm" class="stack">
+            <input id="blogTitle" type="text" placeholder="Titolo" required maxlength="120">
+            <textarea id="blogBody" rows="3" placeholder="Il tuo articolo…" required maxlength="2000"></textarea>
+            <button type="submit" class="primary-btn small-btn">Pubblica articolo</button>
+          </form>
+          <div id="blogList" class="announcement-list" style="margin-top:16px"></div>
+        </section>
+
+        <section class="card io-reveal">
+          <div class="section-head"><h2>🌍 Notizie ambientali</h2></div>
+          <p class="muted" style="margin-top:0">Fonti ufficiali ONU e Agenda 2030.</p>
+          <ul class="link-list">
+            <li><a href="https://www.un.org/sustainabledevelopment/it/sustainable-consumption-production/" target="_blank" rel="noopener">Goal 12 — Consumo e produzione responsabili (ONU)</a></li>
+            <li><a href="https://www.un.org/sustainabledevelopment/it/biodiversity/" target="_blank" rel="noopener">Goal 15 — Vita sulla Terra (ONU)</a></li>
+            <li><a href="https://sdgs.un.org/goals" target="_blank" rel="noopener">Agenda 2030 — I 17 Obiettivi</a></li>
+            <li><a href="https://www.unep.org/it" target="_blank" rel="noopener">Programma delle Nazioni Unite per l’ambiente (UNEP)</a></li>
+          </ul>
+        </section>
+
+        <section class="card io-reveal">
+          <div class="section-head"><h2>🎬 Video tutorial</h2></div>
+          <p class="muted" style="margin-top:0">Raccolta differenziata e buone pratiche (YouTube).</p>
+          <div class="video-links">
+            <a class="ghost-btn small-btn" href="https://www.youtube.com/results?search_query=raccolta+differenziata+tutorial" target="_blank" rel="noopener">Cerca tutorial differenziata</a>
+            <a class="ghost-btn small-btn" href="https://www.youtube.com/results?search_query=riciclaggio+scuola+bambini" target="_blank" rel="noopener">Video per scuole</a>
+          </div>
+        </section>
+
+        <section class="card io-reveal">
+          <div class="section-head"><h2>📊 Infografiche</h2></div>
+          <p class="muted" style="margin-top:0">Materiali ufficiali scaricabili (PDF).</p>
+          <div class="video-links">
+            <a class="primary-btn small-btn" href="https://www.un.org/sustainabledevelopment/wp-content/uploads/2019/01/12.pdf" target="_blank" rel="noopener">PDF Goal 12 (EN)</a>
+            <a class="primary-btn small-btn" href="https://www.un.org/sustainabledevelopment/wp-content/uploads/2019/01/15.pdf" target="_blank" rel="noopener">PDF Goal 15 (EN)</a>
+            <button type="button" class="ghost-btn small-btn" id="printInfographicBtn">Stampa riepilogo Goal 12 &amp; 15</button>
+          </div>
+        </section>
+
+        <section class="card full-span io-reveal">
+          <div class="section-head"><h2>🏫 Progetti reali nel mondo</h2></div>
+          <div class="projects-grid">
+            <article class="mini-project card" style="padding:18px">
+              <h3 style="margin:0 0 8px">🇯🇵 Kamikatsu, Giappone</h3>
+              <p class="muted" style="margin:0;font-size:14px">Comune noto per la raccolta ultra-dettagliata e l’obiettivo “zero waste” — esempio per comunità scolastiche.</p>
+            </article>
+            <article class="mini-project card" style="padding:18px">
+              <h3 style="margin:0 0 8px">🇸🇪 Svezia — “Skolmatens dag”</h3>
+              <p class="muted" style="margin:0;font-size:14px">Molte scuole integrano educazione alimentare e riduzione sprechi in mensa insieme agli studenti.</p>
+            </article>
+            <article class="mini-project card" style="padding:18px">
+              <h3 style="margin:0 0 8px">🇮🇹 Rete “Scuole plastic free”</h3>
+              <p class="muted" style="margin:0;font-size:14px">Iniziative italiane per borracce, meno plastica monouso e laboratori di economia circolare.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="card io-reveal full-span">
+          <div class="section-head"><h2>Calendario sfide</h2></div>
+          <p class="muted" style="margin-top:0">Verde = almeno una sfida completata. Nei giorni futuri vedi le sfide pianificate dall’admin.</p>
+          <div id="challengeCalendar"></div>
+        </section>
+
+        <section class="card full-span io-reveal">
+          <div class="section-head"><h2>Le nostre azioni 📸</h2></div>
+          <p class="muted" style="margin-top:0">Foto inviate dagli studenti sulle sfide completate.</p>
+          <div id="actionGallery" class="photo-grid"></div>
+        </section>
+
+        <section class="card full-span io-reveal">
+          <div class="section-head"><h2>Bacheca Annunci</h2></div>
+          <div id="announcementList" class="announcement-list"></div>
+        </section>
+      </main>
+    </section>
+
+    <section id="parentView" class="view hidden">
+      <nav class="navbar">
+        <div class="brand-lockup compact">
+          <div class="brand-icon">👨‍👩‍👧</div>
+          <div>
+            <p class="eyebrow">Zero Waste School</p>
+            <strong>Area Genitore</strong>
+          </div>
+        </div>
+        <div class="nav-actions">
+          <span id="parentNavName" class="pill"></span>
+          <div class="notif-wrap">
+            <button type="button" class="icon-btn" id="notifToggleParent" aria-label="Notifiche">🔔</button>
+            <span id="notifBadgeParent" class="notif-badge hidden">0</span>
+            <div id="notifDropdownParent" class="notif-dropdown"></div>
+          </div>
+          <button type="button" class="icon-btn" id="themeToggleParent" title="Tema">🌙</button>
+          <button class="ghost-btn" data-action="logout">Logout</button>
+        </div>
+      </nav>
+      <main class="dashboard-grid section-cinematic">
+        <section class="card io-reveal full-span">
+          <div class="section-head"><h2>Profilo studente</h2></div>
+          <div class="profile-top">
+            <div id="parentChildAvatar" class="avatar-lg"></div>
+            <div>
+              <h3 id="parentChildName"></h3>
+              <p class="muted" id="parentChildClass"></p>
+            </div>
+          </div>
+          <div class="stats-row">
+            <div class="mini-stat"><span>Eco-Points</span><strong id="parentChildPoints"></strong></div>
+            <div class="mini-stat"><span>Livello</span><strong id="parentChildLevel"></strong></div>
+          </div>
+          <div class="level-bar-wrap">
+            <div class="level-bar"><div id="parentLevelBar" style="width:0%"></div></div>
+            <p class="muted" style="font-size:13px;margin-top:8px" id="parentLevelSub"></p>
+          </div>
+          <p class="label-inline">Badge</p>
+          <div id="parentBadgeList" class="badge-list"></div>
+          <p class="label-inline">Sfide completate</p>
+          <div id="parentChallengesList" class="announcement-list"></div>
+        </section>
+      </main>
+    </section>
+
+    <section id="adminView" class="view hidden">
+      <nav class="navbar">
+        <div class="brand-lockup compact">
+          <div class="brand-icon">🔐</div>
+          <div>
+            <p class="eyebrow">Zero Waste School</p>
+            <strong>Pannello Admin</strong>
+          </div>
+        </div>
+        <div class="nav-actions">
+          <div class="notif-wrap">
+            <button type="button" class="icon-btn" id="notifToggleAdmin" aria-label="Notifiche">🔔</button>
+            <span id="notifBadgeAdmin" class="notif-badge hidden">0</span>
+            <div id="notifDropdownAdmin" class="notif-dropdown"></div>
+          </div>
+          <button type="button" class="icon-btn" id="themeToggleAdmin" title="Tema">🌙</button>
+          <button class="ghost-btn" data-action="logout">Logout</button>
+        </div>
+      </nav>
+
+      <main class="dashboard-grid admin-grid section-cinematic">
+        <section class="card full-span io-reveal">
+          <div class="section-head"><h2>Statistiche Generali</h2></div>
+          <div id="adminStats" class="stats-grid"></div>
+        </section>
+
+        <section class="card io-reveal">
+          <div class="section-head"><h2>Sfide completate per classe</h2></div>
+          <div class="chart-admin"><canvas id="chartPieClasses"></canvas></div>
+        </section>
+
+        <section class="card io-reveal">
+          <div class="section-head"><h2>Andamento Eco-Points (4 settimane)</h2></div>
+          <p class="muted" style="margin-top:0;font-size:13px">Dati aggregati simulati salvati in locale.</p>
+          <div class="chart-admin"><canvas id="chartLineEco"></canvas></div>
+        </section>
+
+        <section class="card full-span io-reveal">
+          <div class="section-head">
+            <h2>Gestione Utenti</h2>
+            <button id="openUserModal" class="primary-btn small-btn">Aggiungi Utente</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nome</th>
+                  <th>Email</th>
+                  <th>Classe</th>
+                  <th>Eco-Points</th>
+                  <th>Ruolo</th>
+                  <th>Azioni</th>
+                </tr>
+              </thead>
+              <tbody id="userTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="card io-reveal">
+          <div class="section-head">
+            <h2>Gestione Sfide</h2>
+            <button id="resetWeekBtn" class="ghost-btn small-btn">Resetta Settimana</button>
+          </div>
+          <div id="adminChallenges" class="stack"></div>
+          <p class="label-inline">Calendario — testo per giorni futuri (una riga = una sfida in elenco)</p>
+          <textarea id="plannedChallengesText" rows="5" placeholder="Una sfida per riga..."></textarea>
+          <button type="button" class="primary-btn small-btn" id="savePlannedBtn">Salva pianificazione calendario</button>
+        </section>
+
+        <section class="card io-reveal">
+          <div class="section-head"><h2>Bacheca Annunci</h2></div>
+          <form id="announcementForm" class="stack">
+            <input id="announcementTitle" type="text" placeholder="Titolo annuncio" required>
+            <textarea id="announcementText" rows="4" placeholder="Scrivi il messaggio..." required></textarea>
+            <button type="submit" class="primary-btn small-btn">Pubblica annuncio</button>
+          </form>
+          <div id="adminAnnouncements" class="announcement-list admin-announcements"></div>
+        </section>
+
+        <section class="card full-span io-reveal">
+          <div class="section-head"><h2>Moderazione foto azioni</h2></div>
+          <p class="muted" style="margin-top:0">Rimuovi contenuti non appropriati.</p>
+          <div id="adminPhotoModeration" class="photo-grid"></div>
+        </section>
+
+        <section class="card full-span io-reveal">
+          <div class="section-head">
+            <h2>Report</h2>
+            <button id="exportCsvBtn" class="primary-btn small-btn">Esporta CSV</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nome</th>
+                  <th>Classe</th>
+                  <th>Eco-Points</th>
+                  <th>Sfida settimanale</th>
+                  <th>Sfide totali</th>
+                </tr>
+              </thead>
+              <tbody id="reportTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </section>
+  </div>
+
+  <div id="forgotModal" class="modal hidden">
+    <div class="modal-backdrop" data-close-forgot="true"></div>
+    <div class="modal-card card">
+      <div class="section-head"><h2>Recupero password</h2><button type="button" class="ghost-btn small-btn" data-close-forgot="true">Chiudi</button></div>
+      <form id="forgotForm" class="stack">
+        <label class="field"><span>Email</span><input id="forgotEmail" type="email" required placeholder="tua@email.it"></label>
+        <p id="forgotMsg" class="muted hidden" style="margin:0"></p>
+        <button type="submit" class="primary-btn">Invia istruzioni (simulato)</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="publicProfileModal" class="modal hidden">
+    <div class="modal-backdrop" data-close-public="true"></div>
+    <div class="modal-card card" style="max-width:420px">
+      <div class="section-head"><h2>Profilo pubblico</h2><button type="button" class="ghost-btn small-btn" data-close-public="true">Chiudi</button></div>
+      <div id="publicProfileBody"></div>
+    </div>
+  </div>
+
+  <div id="photoProofModal" class="modal hidden">
+    <div class="modal-backdrop" data-close-photo="true"></div>
+    <div class="modal-card card">
+      <div class="section-head"><h2>Aggiungi foto prova</h2><button type="button" class="ghost-btn small-btn" data-close-photo="true">Chiudi</button></div>
+      <input type="hidden" id="photoChallengeIndex">
+      <p class="muted" id="photoChallengeLabel" style="margin-top:0"></p>
+      <label class="field"><span>Immagine</span><input id="photoFileInput" type="file" accept="image/*"></label>
+      <button type="button" class="primary-btn" id="savePhotoProofBtn">Salva in galleria</button>
+    </div>
+  </div>
+
+  <div id="printReport" class="hidden"></div>
+  <div id="printInfographic" class="hidden"></div>
+
+  <div id="installBanner" class="install-banner" role="region" aria-label="Installa app">
+    <span>Installa <strong>Zero Waste School</strong> sul telefono!</span>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button type="button" class="primary-btn small-btn" id="installAppBtn">Installa</button>
+      <button type="button" class="ghost-btn small-btn" id="dismissInstallBtn" style="background:rgba(255,255,255,0.2);color:#fff">Più tardi</button>
+    </div>
+  </div>
+
+  <button type="button" class="ecobot-fab" id="ecobotToggle" aria-label="Apri EcoBot" title="EcoBot">🌿</button>
+  <div id="ecobotPanel" class="ecobot-panel">
+    <div class="ecobot-head">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="ecobot-avatar">🌿</span>
+        <div><strong>EcoBot</strong><div style="font-size:12px;opacity:0.9">Assistente verde</div></div>
+      </div>
+      <button type="button" class="ghost-btn small-btn" id="ecobotClose" style="background:rgba(255,255,255,0.2);color:#fff">✕</button>
+    </div>
+    <div class="ecobot-messages" id="ecobotMessages"></div>
+    <div style="padding:0 12px">
+      <label class="field" style="margin:0;font-size:12px"><span>Chiave API Anthropic (salvata in locale)</span>
+        <input type="password" id="anthropicKeyInput" placeholder="sk-ant-..." autocomplete="off">
+      </label>
+    </div>
+    <div class="ecobot-foot">
+      <input type="text" id="ecobotInput" placeholder="Chiedi su Goal 12, 15, riciclo…" maxlength="2000">
+      <button type="button" class="primary-btn small-btn" id="ecobotSend">Invia</button>
+    </div>
+  </div>
+
+  <div id="userModal" class="modal hidden">
+    <div class="modal-backdrop" data-close-modal="true"></div>
+    <div class="modal-card card">
+      <div class="section-head">
+        <h2 id="modalTitle">Aggiungi Utente</h2>
+        <button class="ghost-btn small-btn" data-close-modal="true">Chiudi</button>
+      </div>
+      <form id="userForm" class="stack">
+        <input type="hidden" id="userId">
+        <input id="userName" type="text" placeholder="Nome completo" required>
+        <input id="userEmail" type="email" placeholder="Email" required>
+        <input id="userPassword" type="password" placeholder="Password (min. 6 caratteri)" required>
+        <input id="userClass" type="text" placeholder="Classe" required>
+        <select id="userRole" required>
+          <option value="user">Utente (studente)</option>
+          <option value="capoclass">Capoclasse Verde</option>
+          <option value="parent">Genitore</option>
+          <option value="admin">Admin</option>
+        </select>
+        <label class="field hidden" id="linkedStudentWrap">
+          <span>Email studente collegato (per genitore)</span>
+          <input id="linkedStudentEmail" type="email" placeholder="studente@scuola.it">
+        </label>
+        <p id="userFormError" class="error-text hidden"></p>
+        <button type="submit" class="primary-btn">Salva</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+(function () {
+  "use strict";
+
+  const STORAGE_KEY = "zeroWasteSchoolData";
+  const SESSION_KEY = "zeroWasteSchoolSession";
+  const THEME_KEY = "zeroWasteSchoolTheme";
+  const ANTHROPIC_KEY_STORAGE = "zeroWasteAnthropicKey";
+  const INSTALL_DISMISS_KEY = "zeroWasteInstallDismiss";
+  const AVATARS = ["🌱", "🌍", "♻️", "🌿"];
+
+  const CLASS_OPTIONS = ["1A", "1B", "2A", "2B", "3A", "3B", "4A", "4B", "5A", "5B"];
+
+  const ECO_TEAM_OPTIONS = [
+    { value: "", label: "— Nessuna squadra" },
+    { value: "eco-warriors", label: "Eco-Warriors 🌿" },
+    { value: "blue-guardians", label: "Blue Ocean Guardians 💧" },
+    { value: "riciclatori", label: "Riciclatori United ♻️" },
+    { value: "semilla-verde", label: "Semilla Verde 🌱" }
+  ];
+
+  const ECOBOT_SYSTEM = `Sei EcoBot, l'assistente virtuale del sito Zero Waste School. Parli in italiano, con un tono amichevole e giovanile adatto agli studenti delle scuole medie/superiori. Rispondi SOLO a domande riguardanti: sostenibilità, Goal 12 (Consumo e Produzione Responsabili), Goal 15 (Vita sulla Terra), riciclo, biodiversità, cambiamento climatico, sprechi alimentari, economia circolare, le 4R (Rifiutare, Ridurre, Riutilizzare, Riciclare). Se ti chiedono altro, rispondi gentilmente che puoi aiutare solo su temi ambientali. Usa emoji verdi 🌱🌿♻️🌍 nelle risposte. Tieni le risposte brevi e chiare, massimo 3-4 righe.`;
+
+  function isStudentRole(u) {
+    return u && (u.role === "user" || u.role === "capoclass");
+  }
+
+  function ecobotChatStorageKey() {
+    const s = getSession();
+    return s ? `ecobot_chat_${s.userId}` : "ecobot_chat_guest";
+  }
+
+  function loadEcobotHistory() {
+    try {
+      const raw = localStorage.getItem(ecobotChatStorageKey());
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveEcobotHistory(messages) {
+    localStorage.setItem(ecobotChatStorageKey(), JSON.stringify(messages.slice(-40)));
+  }
+
+  function fallbackEcobotReply(text) {
+    const q = (text || "").toLowerCase();
+    if (/(goal|obiettivo|12|15|onu|agenda|2030)/.test(q))
+      return "Goal 12 = consumo responsabile ♻️ Goal 15 = proteggere natura e biodiversità 🌍 Chiedimi dettagli su uno dei due!";
+    if (/(ricicl|differenzi|rifiut|plastica|compost)/.test(q))
+      return "Riciclare bene = meno sprechi! 🌿 Segui le 4R: rifiuta, riduci, riutilizza, ricicla. Hai una sfida specifica a scuola?";
+    if (/(badge|punto|eco|sfida)/.test(q))
+      return "Completa le sfide settimanali per Eco-Points e badge 🌱 Più punti = livello più alto (Seme → Foresta)!";
+    return "Ciao! 🌱 Posso aiutarti su sostenibilità, Goal 12/15, riciclo e clima. Prova a chiedere: “Cos’è l’economia circolare?”";
+  }
+
+  const FACTS = [
+    "Obiettivo 12 ONU: garantire modelli di produzione e consumo sostenibili — ridurre sprechi è parte del percorso.",
+    "Il Goal 12 invita a ridurre del 50% gli sprechi alimentari a livello globale entro il 2030.",
+    "Obiettivo 15: proteggere, ripristinare e favorire l’uso sostenibile degli ecosistemi terrestri.",
+    "Il 15° SDG punta a fermare il degrado del suolo e la perdita di biodiversità.",
+    "Comprare solo ciò che serve riduce l’impronta di carbonio legata alla produzione e al trasporto (Goal 12).",
+    "Le foreste ospitano l’80% delle specie terrestri: il Goal 15 promuove la riforestazione responsabile.",
+    "Il riciclo corretto allunga la vita dei materiali ed è un pilastro dell’economia circolare (Goal 12).",
+    "La biodiversità del suolo è essenziale per la sicurezza alimentare — tema centrale del Goal 15.",
+    "Scegliere prodotti con meno imballaggi è un gesto concreto per il consumo responsabile (Goal 12).",
+    "Gli ecosistemi umidi purificano l’acqua e mitigano i cambiamenti climatici — Goal 15.",
+    "Il consumo sostenibile include riparare, riusare e condividere prima di acquistare nuovo (Goal 12).",
+    "La desertificazione minaccia terreni coltivabili: il Goal 15 promuove pratiche agricole sostenibili."
+  ];
+
+  const GLOSSARY = [
+    { term: "Economia circolare", def: "Modello in cui i materiali restano nel ciclo il più a lungo possibile, riducendo rifiuti e estrazione di nuove risorse." },
+    { term: "Biodiversità", def: "Varietà di esseri viventi in un ecosistema: più è alta, più la natura è resiliente e ricca di servizi (acqua, suolo, clima)." },
+    { term: "CO₂", def: "Anidride carbonica, gas serra principale: si riduce con efficienza energetica, rinnovabili e scelte di consumo consapevoli." },
+    { term: "Fast fashion", def: "Moda usa e getta con cicli rapidissimi: impatto su acqua, chimica e rifiuti tessili; preferire qualità e second hand aiuta." },
+    { term: "Compostaggio", def: "Trasformazione degli scarti organici in humus per il suolo, chiudendo il ciclo dei nutrienti in modo naturale." },
+    { term: "Greenwashing", def: "Comunicazione ingannevolmente “verde” senza pratiche reali: occhio a etichette vaghe e prove poco trasparenti." },
+    { term: "Impronta ecologica", def: "Misura l’impatto delle nostre abitudini sulla Terra in termini di terra, acqua e capacità rigenerativa usata." },
+    { term: "Desertificazione", def: "Degradazione dei suoli in zone aride o semi-aride, spesso accelerata da sfruttamento e cambiamenti climatici." }
+  ];
+
+  const QUIZ_Q = [
+    { q: "Quale gesto riduce subito plastica monouso a scuola?", opts: ["Borraccia riutilizzabile", "Più carta plastificata", "Più bustine singole"], ok: 0 },
+    { q: "Differenziare correttamente serve principalmente a…", opts: ["Recuperare materiali utili", "Riempire più cassonetti", "Aumentare i rifiuti misti"], ok: 0 },
+    { q: "Il compostaggio domestico è adatto a…", opts: ["Resti di frutta e verdura (non grassi)", "Olii fritti e plastica", "Batterie"], ok: 0 },
+    { q: "Greenwashing è quando un brand…", opts: ["Sembra eco senza prove concrete", "Pubblica dati certificati", "Riduce davvero gli imballaggi"], ok: 0 },
+    { q: "Obiettivo 12 delle Nazioni Unite riguarda soprattutto…", opts: ["Consumo e produzione responsabili", "Solo energia eolica", "Solo parchi urbani"], ok: 0 }
+  ];
+
+  function seedDefaults() {
+    const sid = crypto.randomUUID();
+    const aid = crypto.randomUUID();
+    const pid = crypto.randomUUID();
+    const cid = crypto.randomUUID();
+    return {
+      users: [
+        {
+          id: aid,
+          name: "Admin Scuola",
+          email: "admin@scuola.it",
+          password: "admin123",
+          className: "Direzione",
+          role: "admin",
+          avatar: "🌍",
+          ecoPoints: 0,
+          badges: ["Coordinatore Green"],
+          weeklyProgress: {},
+          weeklyHistory: [0, 0, 0, 0],
+          completedChallenges: [],
+          activityByDay: {},
+          lastNotifiedLevel: -1,
+          linkedStudentEmail: "",
+          quizRewardMonth: ""
+        },
+        {
+          id: cid,
+          name: "Marco Verdi",
+          email: "capoclasse@scuola.it",
+          password: "capoclasse123",
+          className: "3A",
+          role: "capoclass",
+          avatar: "🌿",
+          ecoPoints: 25,
+          badges: ["Primo Passo"],
+          weeklyProgress: {},
+          weeklyHistory: [5, 10, 15, 25],
+          completedChallenges: [],
+          activityByDay: {},
+          lastNotifiedLevel: 0,
+          linkedStudentEmail: "",
+          quizRewardMonth: ""
+        },
+        {
+          id: sid,
+          name: "Giulia Rossi",
+          email: "studente@scuola.it",
+          password: "studente123",
+          className: "3A",
+          role: "user",
+          avatar: "🌱",
+          ecoPoints: 40,
+          badges: ["Primo Passo"],
+          weeklyProgress: {},
+          weeklyHistory: [10, 20, 30, 40],
+          completedChallenges: [{ challenge: "Benvenuto", date: new Date().toLocaleDateString("it-IT") }],
+          activityByDay: {},
+          lastNotifiedLevel: 0,
+          linkedStudentEmail: "",
+          quizRewardMonth: ""
+        },
+        {
+          id: pid,
+          name: "Laura Bianchi",
+          email: "genitore@scuola.it",
+          password: "genitore123",
+          className: "—",
+          role: "parent",
+          avatar: "👩",
+          ecoPoints: 0,
+          badges: [],
+          weeklyProgress: {},
+          weeklyHistory: [0, 0, 0, 0],
+          completedChallenges: [],
+          activityByDay: {},
+          lastNotifiedLevel: -1,
+          linkedStudentEmail: "studente@scuola.it",
+          quizRewardMonth: ""
+        }
+      ],
+      challenges: [
+        "Usa una borraccia riutilizzabile a scuola",
+        "Porta una merenda senza plastica",
+        "Spegni le luci uscendo dall'aula",
+        "Raccogli 5 rifiuti nel cortile",
+        "Differenzia correttamente carta e plastica"
+      ],
+      announcements: [
+        {
+          id: crypto.randomUUID(),
+          title: "Benvenuti nella sfida Zero Waste",
+          text: "Iniziamo insieme un percorso per rendere la scuola più sostenibile ogni settimana.",
+          date: new Date().toLocaleDateString("it-IT")
+        }
+      ],
+      inbox: {},
+      plannedCalendarLines: [],
+      ecoHistory4w: null,
+      actionPhotos: [],
+      blogPosts: [
+        {
+          id: crypto.randomUUID(),
+          authorName: "Giulia Rossi",
+          title: "Niente più bottiglie di plastica in 3A!",
+          body: "Abbiamo tutti portato la borraccia: la classe è più green e ci sentiamo orgogliosi 🌿",
+          date: new Date().toLocaleDateString("it-IT")
+        }
+      ]
+    };
+  }
+
+  function loadData() {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (!stored) {
+      const d = seedDefaults();
+      d.plannedCalendarLines = [...d.challenges];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(d));
+      return structuredClone(d);
+    }
+    const s = JSON.parse(stored);
+    migrate(s);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+    return s;
+  }
+
+  function migrate(s) {
+    s.actionPhotos ||= [];
+    s.blogPosts ||= [];
+    if (!s.users.some((u) => u.email === "capoclasse@scuola.it")) {
+      s.users.push({
+        id: crypto.randomUUID(),
+        name: "Marco Verdi",
+        email: "capoclasse@scuola.it",
+        password: "capoclasse123",
+        className: "3A",
+        role: "capoclass",
+        avatar: "🌿",
+        ecoPoints: 25,
+        badges: ["Primo Passo"],
+        weeklyProgress: {},
+        weeklyHistory: [5, 10, 15, 25],
+        completedChallenges: [],
+        activityByDay: {},
+        lastNotifiedLevel: 0,
+        linkedStudentEmail: "",
+        quizRewardMonth: ""
+      });
+    }
+    if (!s.users.some((u) => u.email === "genitore@scuola.it")) {
+      s.users.push({
+        id: crypto.randomUUID(),
+        name: "Laura Bianchi",
+        email: "genitore@scuola.it",
+        password: "genitore123",
+        className: "—",
+        role: "parent",
+        avatar: "👩",
+        ecoPoints: 0,
+        badges: [],
+        weeklyProgress: {},
+        weeklyHistory: [0, 0, 0, 0],
+        completedChallenges: [],
+        activityByDay: {},
+        lastNotifiedLevel: -1,
+        linkedStudentEmail: "studente@scuola.it",
+        quizRewardMonth: ""
+      });
+    }
+    s.users.forEach((u) => {
+      u.ecoTeam ??= "";
+      u.weeklyProgress ||= {};
+      u.weeklyHistory ||= [0, 0, 0, 0];
+      u.completedChallenges ||= [];
+      u.activityByDay ||= {};
+      u.lastNotifiedLevel ??= -1;
+      u.linkedStudentEmail = (u.linkedStudentEmail || "").toLowerCase();
+      u.quizRewardMonth ||= "";
+      u.badges ||= [];
+      u.badges = u.badges.map((b) => (b === "Campione Verde" ? "Esperto" : b));
+      if (isStudentRole(u) && u.ecoPoints >= 100 && !u.badges.includes("Esperto")) u.badges.push("Esperto");
+    });
+    s.inbox ||= {};
+    s.plannedCalendarLines ||= [...(s.challenges || [])];
+    if (!Array.isArray(s.plannedCalendarLines) || !s.plannedCalendarLines.length) s.plannedCalendarLines = [...(s.challenges || [])];
+    s.ecoHistory4w ||= null;
+  }
+
+  function saveData(data) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }
+
+  let store = loadData();
+
+  function persist() {
+    touchEcoHistory();
+    saveData(store);
+  }
+
+  function getSession() {
+    const session = localStorage.getItem(SESSION_KEY);
+    return session ? JSON.parse(session) : null;
+  }
+
+  function setSession(userId) {
+    localStorage.setItem(SESSION_KEY, JSON.stringify({ userId }));
+  }
+
+  function clearSession() {
+    localStorage.removeItem(SESSION_KEY);
+  }
+
+  function getCurrentUser() {
+    const session = getSession();
+    if (!session) return null;
+    return store.users.find((u) => u.id === session.userId) || null;
+  }
+
+  function todayKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+
+  function getLevelInfo(pts) {
+    if (pts <= 50) return { id: 0, label: "Seme 🌱", min: 0, next: 51 };
+    if (pts <= 150) return { id: 1, label: "Germoglio 🌿", min: 51, next: 151 };
+    if (pts < 300) return { id: 2, label: "Albero 🌳", min: 151, next: 300 };
+    return { id: 3, label: "Foresta 🌲", min: 300, next: null };
+  }
+
+  function levelProgress(pts) {
+    const L = getLevelInfo(pts);
+    if (L.next == null) return { pct: 100, sub: "Hai raggiunto il livello massimo!" };
+    const span = L.next - L.min;
+    const cur = Math.min(Math.max(pts - L.min, 0), span);
+    const pct = Math.round((cur / span) * 100);
+    return { pct, sub: `${pts} / ${L.next - 1} pt verso il prossimo livello` };
+  }
+
+  function streakCount(activityByDay) {
+    const key = (d) =>
+      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    let d = new Date();
+    let n = 0;
+    for (let i = 0; i < 400; i++) {
+      if (activityByDay[key(d)]) n++;
+      else break;
+      d.setDate(d.getDate() - 1);
+    }
+    return n;
+  }
+
+  function rankedStudents() {
+    return [...store.users].filter((u) => isStudentRole(u)).sort((a, b) => b.ecoPoints - a.ecoPoints);
+  }
+
+  function userRank(user) {
+    const r = rankedStudents();
+    const i = r.findIndex((u) => u.id === user.id);
+    return i >= 0 ? i + 1 : "—";
+  }
+
+  function ensureInbox(id) {
+    store.inbox[id] ||= [];
+    return store.inbox[id];
+  }
+
+  function pushNotif(userId, text) {
+    if (!userId) return;
+    const list = ensureInbox(userId);
+    list.unshift({
+      id: crypto.randomUUID(),
+      text,
+      at: new Date().toLocaleString("it-IT"),
+      read: false
+    });
+    if (list.length > 50) list.length = 50;
+  }
+
+  function notifyAllStudentsAndParents(text) {
+    store.users.forEach((u) => {
+      if (isStudentRole(u) || u.role === "parent") pushNotif(u.id, text);
+    });
+  }
+
+  function unreadCount(userId) {
+    return ensureInbox(userId).filter((n) => !n.read).length;
+  }
+
+  function markAllRead(userId) {
+    ensureInbox(userId).forEach((n) => (n.read = true));
+    persist();
+  }
+
+  function checkLevelUp(user) {
+    if (!isStudentRole(user)) return;
+    const lid = getLevelInfo(user.ecoPoints).id;
+    if (user.lastNotifiedLevel < 0) {
+      user.lastNotifiedLevel = lid;
+      return;
+    }
+    if (lid > user.lastNotifiedLevel) {
+      pushNotif(user.id, `Sei salito di livello: ${getLevelInfo(user.ecoPoints).label}!`);
+      user.lastNotifiedLevel = lid;
+    }
+  }
+
+  function awardBadge(user, badge) {
+    if (!user.badges.includes(badge)) {
+      user.badges.push(badge);
+      user.justUnlockedBadge = badge;
+      if (isStudentRole(user)) pushNotif(user.id, `Nuovo badge sbloccato: ${badge}!`);
+    }
+  }
+
+  function syncBadges(user) {
+    if (!isStudentRole(user)) return;
+    const r = rankedStudents();
+    const rank = r.findIndex((u) => u.id === user.id) + 1;
+    if ((user.completedChallenges || []).length >= 1) awardBadge(user, "Primo Passo");
+    if (user.ecoPoints >= 100) awardBadge(user, "Esperto");
+    if (streakCount(user.activityByDay || {}) >= 7) awardBadge(user, "Settimana Verde");
+    if (rank === 1 && r.length) awardBadge(user, "Campione");
+  }
+
+  function touchEcoHistory() {
+    const sum = store.users.reduce((a, u) => a + (u.ecoPoints || 0), 0);
+    if (!store.ecoHistory4w || !Array.isArray(store.ecoHistory4w) || store.ecoHistory4w.length !== 4) {
+      store.ecoHistory4w = [
+        Math.max(0, Math.round(sum * 0.55)),
+        Math.max(0, Math.round(sum * 0.72)),
+        Math.max(0, Math.round(sum * 0.88)),
+        Math.max(0, Math.round(sum))
+      ];
+    } else {
+      store.ecoHistory4w[3] = Math.max(0, Math.round(sum));
+    }
+  }
+
+  function getLinkedChild(parent) {
+    const em = (parent.linkedStudentEmail || "").toLowerCase();
+    return store.users.find((u) => u.email === em && u.role === "user");
+  }
+
+  /* ---------- DOM ---------- */
+  const els = {
+    scrollProgress: document.getElementById("scrollProgress"),
+    loginView: document.getElementById("loginView"),
+    userView: document.getElementById("userView"),
+    parentView: document.getElementById("parentView"),
+    adminView: document.getElementById("adminView"),
+    loginForm: document.getElementById("loginForm"),
+    loginEmail: document.getElementById("loginEmail"),
+    loginPassword: document.getElementById("loginPassword"),
+    loginError: document.getElementById("loginError"),
+    togglePassword: document.getElementById("togglePassword"),
+    userNavName: document.getElementById("userNavName"),
+    userNavPoints: document.getElementById("userNavPoints"),
+    profileAvatar: document.getElementById("profileAvatar"),
+    profileName: document.getElementById("profileName"),
+    profileClass: document.getElementById("profileClass"),
+    profileEmail: document.getElementById("profileEmail"),
+    profileStreak: document.getElementById("profileStreak"),
+    profilePoints: document.getElementById("profilePoints"),
+    profileBadgeCount: document.getElementById("profileBadgeCount"),
+    statTotalChallenges: document.getElementById("statTotalChallenges"),
+    statStreak: document.getElementById("statStreak"),
+    statRank: document.getElementById("statRank"),
+    badgeList: document.getElementById("badgeList"),
+    avatarPickerWrap: document.getElementById("avatarPickerWrap"),
+    avatarOptions: document.getElementById("avatarOptions"),
+    challengeList: document.getElementById("challengeList"),
+    challengeCongrats: document.getElementById("challengeCongrats"),
+    progressChart: document.getElementById("progressChart"),
+    leaderboardList: document.getElementById("leaderboardList"),
+    classLeaderboard: document.getElementById("classLeaderboard"),
+    announcementList: document.getElementById("announcementList"),
+    factBox: document.getElementById("factBox"),
+    refreshFactBtn: document.getElementById("refreshFactBtn"),
+    quizContainer: document.getElementById("quizContainer"),
+    quizResult: document.getElementById("quizResult"),
+    glossaryGrid: document.getElementById("glossaryGrid"),
+    challengeCalendar: document.getElementById("challengeCalendar"),
+    levelLabel: document.getElementById("levelLabel"),
+    levelBarFill: document.getElementById("levelBarFill"),
+    levelSubtext: document.getElementById("levelSubtext"),
+    classEditInput: document.getElementById("classEditInput"),
+    saveClassBtn: document.getElementById("saveClassBtn"),
+    notifToggleUser: document.getElementById("notifToggleUser"),
+    notifBadgeUser: document.getElementById("notifBadgeUser"),
+    notifDropdownUser: document.getElementById("notifDropdownUser"),
+    themeToggleUser: document.getElementById("themeToggleUser"),
+    parentNavName: document.getElementById("parentNavName"),
+    parentChildAvatar: document.getElementById("parentChildAvatar"),
+    parentChildName: document.getElementById("parentChildName"),
+    parentChildClass: document.getElementById("parentChildClass"),
+    parentChildPoints: document.getElementById("parentChildPoints"),
+    parentChildLevel: document.getElementById("parentChildLevel"),
+    parentLevelBar: document.getElementById("parentLevelBar"),
+    parentLevelSub: document.getElementById("parentLevelSub"),
+    parentBadgeList: document.getElementById("parentBadgeList"),
+    parentChallengesList: document.getElementById("parentChallengesList"),
+    notifToggleParent: document.getElementById("notifToggleParent"),
+    notifBadgeParent: document.getElementById("notifBadgeParent"),
+    notifDropdownParent: document.getElementById("notifDropdownParent"),
+    themeToggleParent: document.getElementById("themeToggleParent"),
+    adminStats: document.getElementById("adminStats"),
+    userTableBody: document.getElementById("userTableBody"),
+    adminChallenges: document.getElementById("adminChallenges"),
+    plannedChallengesText: document.getElementById("plannedChallengesText"),
+    savePlannedBtn: document.getElementById("savePlannedBtn"),
+    announcementForm: document.getElementById("announcementForm"),
+    announcementTitle: document.getElementById("announcementTitle"),
+    announcementText: document.getElementById("announcementText"),
+    adminAnnouncements: document.getElementById("adminAnnouncements"),
+    reportTableBody: document.getElementById("reportTableBody"),
+    exportCsvBtn: document.getElementById("exportCsvBtn"),
+    resetWeekBtn: document.getElementById("resetWeekBtn"),
+    openUserModal: document.getElementById("openUserModal"),
+    userModal: document.getElementById("userModal"),
+    userForm: document.getElementById("userForm"),
+    userId: document.getElementById("userId"),
+    userName: document.getElementById("userName"),
+    userEmail: document.getElementById("userEmail"),
+    userPassword: document.getElementById("userPassword"),
+    userClass: document.getElementById("userClass"),
+    userRole: document.getElementById("userRole"),
+    userFormError: document.getElementById("userFormError"),
+    modalTitle: document.getElementById("modalTitle"),
+    linkedStudentWrap: document.getElementById("linkedStudentWrap"),
+    linkedStudentEmail: document.getElementById("linkedStudentEmail"),
+    notifToggleAdmin: document.getElementById("notifToggleAdmin"),
+    notifBadgeAdmin: document.getElementById("notifBadgeAdmin"),
+    notifDropdownAdmin: document.getElementById("notifDropdownAdmin"),
+    themeToggleAdmin: document.getElementById("themeToggleAdmin"),
+    userDashboardTitle: document.getElementById("userDashboardTitle"),
+    capoclassAnnounceCard: document.getElementById("capoclassAnnounceCard"),
+    capoclassAnnouncementForm: document.getElementById("capoclassAnnouncementForm"),
+    capoclassAnnTitle: document.getElementById("capoclassAnnTitle"),
+    capoclassAnnText: document.getElementById("capoclassAnnText"),
+    actionGallery: document.getElementById("actionGallery"),
+    adminPhotoModeration: document.getElementById("adminPhotoModeration"),
+    registerView: document.getElementById("registerView"),
+    registerForm: document.getElementById("registerForm"),
+    regName: document.getElementById("regName"),
+    regEmail: document.getElementById("regEmail"),
+    regPassword: document.getElementById("regPassword"),
+    regClass: document.getElementById("regClass"),
+    registerError: document.getElementById("registerError"),
+    showRegisterBtn: document.getElementById("showRegisterBtn"),
+    backToLoginBtn: document.getElementById("backToLoginBtn"),
+    showForgotBtn: document.getElementById("showForgotBtn"),
+    forgotModal: document.getElementById("forgotModal"),
+    forgotForm: document.getElementById("forgotForm"),
+    forgotEmail: document.getElementById("forgotEmail"),
+    forgotMsg: document.getElementById("forgotMsg"),
+    publicProfileModal: document.getElementById("publicProfileModal"),
+    publicProfileBody: document.getElementById("publicProfileBody"),
+    photoProofModal: document.getElementById("photoProofModal"),
+    photoChallengeIndex: document.getElementById("photoChallengeIndex"),
+    photoChallengeLabel: document.getElementById("photoChallengeLabel"),
+    photoFileInput: document.getElementById("photoFileInput"),
+    savePhotoProofBtn: document.getElementById("savePhotoProofBtn"),
+    printReport: document.getElementById("printReport"),
+    downloadReportBtn: document.getElementById("downloadReportBtn"),
+    whatsappShareBtn: document.getElementById("whatsappShareBtn"),
+    installBanner: document.getElementById("installBanner"),
+    installAppBtn: document.getElementById("installAppBtn"),
+    dismissInstallBtn: document.getElementById("dismissInstallBtn"),
+    loadingScreen: document.getElementById("loadingScreen"),
+    leafCanvas: document.getElementById("leafCanvas"),
+    ecobotToggle: document.getElementById("ecobotToggle"),
+    ecobotPanel: document.getElementById("ecobotPanel"),
+    ecobotClose: document.getElementById("ecobotClose"),
+    ecobotMessages: document.getElementById("ecobotMessages"),
+    ecobotInput: document.getElementById("ecobotInput"),
+    ecobotSend: document.getElementById("ecobotSend"),
+    anthropicKeyInput: document.getElementById("anthropicKeyInput"),
+    pwaManifestLink: document.getElementById("pwaManifestLink"),
+    teamSelect: document.getElementById("teamSelect"),
+    saveTeamBtn: document.getElementById("saveTeamBtn"),
+    blogForm: document.getElementById("blogForm"),
+    blogTitle: document.getElementById("blogTitle"),
+    blogBody: document.getElementById("blogBody"),
+    blogList: document.getElementById("blogList"),
+    dailyTimerDisplay: document.getElementById("dailyTimerDisplay"),
+    printInfographicBtn: document.getElementById("printInfographicBtn"),
+    printInfographic: document.getElementById("printInfographic")
+  };
+
+  let chartPie = null;
+  let chartLine = null;
+  let ioObserver = null;
+  let notifOpen = { user: false, parent: false, admin: false };
+  let quizSelections = [];
+
+  function showView(view) {
+    [els.loginView, els.userView, els.parentView, els.adminView, els.registerView].forEach((n) => {
+      if (!n) return;
+      n.classList.add("hidden");
+      n.classList.remove("active");
+    });
+    view.classList.remove("hidden");
+    view.classList.add("active");
+    setupIntersection();
+    updateScrollBar();
+  }
+
+  function showRegisterView() {
+    [els.userView, els.parentView, els.adminView].forEach((n) => {
+      n.classList.add("hidden");
+      n.classList.remove("active");
+    });
+    els.loginView.classList.add("hidden");
+    els.loginView.classList.remove("active");
+    els.registerView.classList.remove("hidden");
+    els.registerView.classList.add("active");
+  }
+
+  function updateScrollBar() {
+    const doc = document.documentElement;
+    const h = doc.scrollHeight - window.innerHeight;
+    const p = h > 0 ? (window.scrollY / h) * 100 : 0;
+    els.scrollProgress.style.width = `${Math.min(100, p)}%`;
+  }
+
+  function setupIntersection() {
+    if (ioObserver) ioObserver.disconnect();
+    ioObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) e.target.classList.add("is-visible");
+        });
+      },
+      { threshold: 0.08, rootMargin: "0px 0px -24px 0px" }
+    );
+    document.querySelectorAll(".view.active .io-reveal").forEach((el) => {
+      el.classList.remove("is-visible");
+      ioObserver.observe(el);
+    });
+  }
+
+  function initTheme() {
+    const t = localStorage.getItem(THEME_KEY) || "light";
+    document.documentElement.setAttribute("data-theme", t === "dark" ? "dark" : "light");
+    syncThemeIcons();
+  }
+
+  function toggleTheme() {
+    const cur = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+    const next = cur === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    localStorage.setItem(THEME_KEY, next);
+    syncThemeIcons();
+    if (chartPie) renderAdminDashboard();
+  }
+
+  function syncThemeIcons() {
+    const dark = document.documentElement.getAttribute("data-theme") === "dark";
+    [els.themeToggleUser, els.themeToggleParent, els.themeToggleAdmin].forEach((b) => {
+      if (b) b.textContent = dark ? "☀️" : "🌙";
+    });
+  }
+
+  function randomFact() {
+    return FACTS[Math.floor(Math.random() * FACTS.length)];
+  }
+
+  function renderFact() {
+    els.factBox.textContent = randomFact();
+  }
+
+  function renderGlossary() {
+    els.glossaryGrid.innerHTML = GLOSSARY.map(
+      (g, i) => `
+      <div class="glossary-card" data-gloss="${i}">
+        <h4>${g.term}</h4>
+        <div class="glossary-def">${g.def}</div>
+      </div>`
+    ).join("");
+  }
+
+  function renderQuiz() {
+    quizSelections = QUIZ_Q.map(() => null);
+    els.quizResult.classList.add("hidden");
+    els.quizContainer.innerHTML = QUIZ_Q.map(
+      (item, qi) => `
+      <div>
+        <p style="font-weight:600;margin:0 0 8px">${qi + 1}. ${item.q}</p>
+        <div class="stack" style="gap:8px">
+          ${item.opts
+            .map(
+              (o, oi) =>
+                `<button type="button" class="quiz-option" data-q="${qi}" data-o="${oi}">${o}</button>`
+            )
+            .join("")}
+        </div>
+      </div>`
+    ).join("");
+    els.quizContainer.innerHTML += `<button type="button" class="primary-btn" id="quizSubmitBtn">Vedi risultato</button>`;
+  }
+
+  function renderCalendarForUser(user) {
+    const act = user.activityByDay || {};
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = now.getMonth();
+    const first = new Date(y, m, 1);
+    const last = new Date(y, m + 1, 0);
+    const startPad = (first.getDay() + 6) % 7;
+    const daysInMonth = last.getDate();
+    const todayK = todayKey();
+    const lines = store.plannedCalendarLines && store.plannedCalendarLines.length ? store.plannedCalendarLines : store.challenges;
+
+    const head = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"]
+      .map((d) => `<div>${d}</div>`)
+      .join("");
+    let cells = "";
+    for (let i = 0; i < startPad; i++) cells += `<div class="cal-cell empty"></div>`;
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dk = `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+      const dateObj = new Date(y, m, d);
+      const isFuture = dk > todayK;
+      const has = act[dk] > 0;
+      let cls = "cal-cell";
+      if (has) cls += " has-activity";
+      else if (isFuture) cls += " future";
+      let hint = "";
+      if (isFuture) {
+        hint = `<div class="cal-hint">${lines.map((l) => `• ${l}`).join("<br>")}</div>`;
+      } else if (has) hint = `<div class="cal-hint">Sfida completata</div>`;
+      cells += `<div class="${cls}"><div class="day-num">${d}</div>${hint}</div>`;
+    }
+    els.challengeCalendar.innerHTML = `<div class="calendar-head">${head}</div><div class="calendar-grid">${cells}</div>`;
+  }
+
+  function renderClassLeaderboard() {
+    const map = new Map();
+    store.users
+      .filter((u) => isStudentRole(u))
+      .forEach((u) => {
+        const k = u.className || "—";
+        map.set(k, (map.get(k) || 0) + (u.ecoPoints || 0));
+      });
+    const rows = [...map.entries()].sort((a, b) => b[1] - a[1]);
+    els.classLeaderboard.innerHTML = rows.length
+      ? rows
+          .map(
+            (r, i) => `
+        <div class="class-lb-row ${i === 0 ? "top" : ""}">
+          <div><strong>${r[0]}</strong><p class="muted" style="margin:4px 0 0;font-size:13px">Somma punti classe</p></div>
+          <strong>${r[1]} pt</strong>
+        </div>`
+          )
+          .join("")
+      : `<p class="muted">Nessun dato classe.</p>`;
+  }
+
+  function weeklyProgressLabel(user) {
+    const progress = user.weeklyProgress || {};
+    const total = store.challenges.length;
+    const done = store.challenges.filter((_, index) => progress[index]).length;
+    return `${done}/${total} azioni`;
+  }
+
+  function renderNotifUI(roleKey, userId, badgeEl, dropEl) {
+    const n = unreadCount(userId);
+    badgeEl.classList.toggle("hidden", n === 0);
+    badgeEl.textContent = String(n);
+    const items = ensureInbox(userId);
+    dropEl.innerHTML = items.length
+      ? items.map((it) => `<div class="notif-item ${it.read ? "" : "unread"}">${it.text}<div class="muted" style="font-size:11px;margin-top:4px">${it.at}</div></div>`).join("")
+      : `<div class="notif-empty">Nessuna notifica</div>`;
+  }
+
+  function toggleNotifDrop(roleKey, userId, badgeEl, dropEl, btn) {
+    const k = roleKey;
+    const open = !notifOpen[k];
+    notifOpen = { user: false, parent: false, admin: false };
+    notifOpen[k] = open;
+    document.querySelectorAll(".notif-dropdown").forEach((d) => d.classList.remove("open"));
+    if (open) {
+      markAllRead(userId);
+      renderNotifUI(roleKey, userId, badgeEl, dropEl);
+      dropEl.classList.add("open");
+    }
+  }
+
+  function patchUserPointsUI(user) {
+    els.userNavPoints.textContent = `${user.ecoPoints} Eco-Points 🌿`;
+    els.profilePoints.textContent = user.ecoPoints;
+    const L = getLevelInfo(user.ecoPoints);
+    const pr = levelProgress(user.ecoPoints);
+    els.levelLabel.textContent = L.label;
+    els.levelBarFill.style.width = `${pr.pct}%`;
+    els.levelSubtext.textContent = pr.sub;
+    els.profileBadgeCount.textContent = user.badges.length;
+    els.statTotalChallenges.textContent = (user.completedChallenges || []).length;
+    const st = streakCount(user.activityByDay || {});
+    els.statStreak.textContent = `${st} 🔥`;
+    els.statRank.textContent = `#${userRank(user)}`;
+  }
+
+  function renderActionGallery(container) {
+    if (!container) return;
+    const photos = store.actionPhotos || [];
+    container.innerHTML = photos.length
+      ? photos
+          .map(
+            (p) => `
+      <figure class="photo-tile">
+        <img src="${p.dataUrl}" alt="">
+        <figcaption>${p.userName} · ${p.label}<br><span style="opacity:0.8">${p.date}</span></figcaption>
+      </figure>`
+          )
+          .join("")
+      : `<p class="muted">Nessuna foto ancora. Completa una sfida e aggiungi la prova! 📸</p>`;
+  }
+
+  function renderAdminPhotoModeration() {
+    const el = els.adminPhotoModeration;
+    if (!el) return;
+    const photos = store.actionPhotos || [];
+    el.innerHTML = photos.length
+      ? photos
+          .map(
+            (p) => `
+      <figure class="photo-tile">
+        <img src="${p.dataUrl}" alt="">
+        <figcaption>${p.userName}<br><button type="button" class="ghost-btn small-btn" data-delete-photo="${p.id}">Elimina</button></figcaption>
+      </figure>`
+          )
+          .join("")
+      : `<p class="muted">Nessuna foto da moderare.</p>`;
+  }
+
+  function openPublicProfile(userId) {
+    const u = store.users.find((x) => x.id === userId);
+    if (!u || !isStudentRole(u)) return;
+    const L = getLevelInfo(u.ecoPoints);
+    const pr = levelProgress(u.ecoPoints);
+    const teamLabel = ECO_TEAM_OPTIONS.find((t) => t.value === (u.ecoTeam || ""))?.label || "—";
+    els.publicProfileBody.innerHTML = `
+      <div class="profile-top">
+        <div class="avatar-lg">${u.avatar || "🌱"}</div>
+        <div>
+          <h3 style="margin:0">${u.name}</h3>
+          <p class="muted">Classe ${u.className}</p>
+          <p class="muted">Squadra: ${teamLabel}</p>
+          <p><strong>${u.ecoPoints}</strong> Eco-Points · ${L.label}</p>
+          <div class="level-bar" style="margin-top:8px"><div style="width:${pr.pct}%;height:10px;border-radius:999px;background:linear-gradient(90deg,var(--green),var(--orange))"></div></div>
+        </div>
+      </div>
+      <p class="label-inline">Badge</p>
+      <div class="badge-list">${(u.badges || []).map((b) => `<span class="badge">${b}</span>`).join("") || '<span class="muted">Nessun badge</span>'}</div>`;
+    els.publicProfileModal.classList.remove("hidden");
+  }
+
+  function clearDailyTimer() {
+    if (window.__zwsDailyTimer) {
+      clearInterval(window.__zwsDailyTimer);
+      window.__zwsDailyTimer = null;
+    }
+  }
+
+  function startDailyTimer() {
+    clearDailyTimer();
+    const el = els.dailyTimerDisplay;
+    if (!el) return;
+    const tick = () => {
+      const now = new Date();
+      const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      let ms = end - now;
+      if (ms < 0) ms = 0;
+      const h = Math.floor(ms / 3600000);
+      const m = Math.floor((ms % 3600000) / 60000);
+      const s = Math.floor((ms % 60000) / 1000);
+      el.textContent = `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    };
+    tick();
+    window.__zwsDailyTimer = setInterval(tick, 1000);
+  }
+
+  function fillTeamSelect(user) {
+    if (!els.teamSelect) return;
+    const v = user.ecoTeam || "";
+    els.teamSelect.innerHTML = ECO_TEAM_OPTIONS.map(
+      (o) => `<option value="${o.value}" ${o.value === v ? "selected" : ""}>${o.label}</option>`
+    ).join("");
+  }
+
+  function renderBlogList() {
+    if (!els.blogList) return;
+    const posts = store.blogPosts || [];
+    els.blogList.innerHTML = posts.length
+      ? posts
+          .map(
+            (p) => `
+      <article class="announcement-item">
+        <div>
+          <strong>${p.title}</strong>
+          <p class="muted" style="margin:6px 0 0;font-size:13px">di ${p.authorName} · ${p.date}</p>
+          <p style="margin:8px 0 0">${p.body}</p>
+        </div>
+      </article>`
+          )
+          .join("")
+      : `<p class="muted">Nessun articolo ancora: sii il primo a scrivere!</p>`;
+  }
+
+  function submitBlogPost(e) {
+    e.preventDefault();
+    const u = getCurrentUser();
+    if (!u || !isStudentRole(u)) return;
+    const title = els.blogTitle.value.trim();
+    const body = els.blogBody.value.trim();
+    if (!title || !body) return;
+    store.blogPosts.unshift({
+      id: crypto.randomUUID(),
+      authorId: u.id,
+      authorName: u.name,
+      title,
+      body,
+      date: new Date().toLocaleDateString("it-IT")
+    });
+    persist();
+    els.blogForm.reset();
+    renderBlogList();
+  }
+
+  function saveTeam() {
+    const u = getCurrentUser();
+    if (!u || !isStudentRole(u)) return;
+    u.ecoTeam = els.teamSelect.value;
+    persist();
+    route();
+  }
+
+  function printInfographicSummary() {
+    if (!els.printInfographic) return;
+    els.printInfographic.innerHTML = `
+      <div style="font-family:Inter,sans-serif;max-width:640px">
+        <h1 style="color:#1a5c2a">Zero Waste School — Goal 12 &amp; 15</h1>
+        <h2 style="color:#e8580a">Goal 12</h2>
+        <p>Consumo e produzione responsabili: ridurre sprechi, riusare, riciclare e scegliere prodotti sostenibili.</p>
+        <h2 style="color:#e8580a">Goal 15</h2>
+        <p>Vita sulla Terra: proteggere ecosistemi, biodiversità e suoli, contrastare desertificazione e perdita di habitat.</p>
+        <p style="margin-top:24px;font-size:12px;color:#666">Materiale riassuntivo — Zero Waste School</p>
+      </div>`;
+    els.printInfographic.classList.remove("hidden");
+    window.print();
+    els.printInfographic.classList.add("hidden");
+  }
+
+  function renderUserDashboard(user) {
+    syncBadges(user);
+    checkLevelUp(user);
+
+    if (els.userDashboardTitle) {
+      els.userDashboardTitle.textContent =
+        user.role === "capoclass" ? "Dashboard Capoclasse Verde" : "Dashboard Utente";
+    }
+    if (els.capoclassAnnounceCard) {
+      els.capoclassAnnounceCard.classList.toggle("hidden", user.role !== "capoclass");
+    }
+
+    els.userNavName.textContent = user.name;
+    els.userNavPoints.textContent = `${user.ecoPoints} Eco-Points 🌿`;
+    els.profileAvatar.textContent = user.avatar;
+    els.profileName.textContent = user.name;
+    els.profileClass.textContent = `Classe: ${user.className}`;
+    els.profileEmail.textContent = user.email;
+    const st = streakCount(user.activityByDay || {});
+    els.profileStreak.classList.remove("hidden");
+    els.profileStreak.textContent = `Streak giornaliero: ${st} giorni 🔥`;
+
+    const L = getLevelInfo(user.ecoPoints);
+    const pr = levelProgress(user.ecoPoints);
+    els.levelLabel.textContent = L.label;
+    els.levelBarFill.style.width = `${pr.pct}%`;
+    els.levelSubtext.textContent = pr.sub;
+
+    els.classEditInput.value = user.className || "";
+    fillTeamSelect(user);
+
+    els.profilePoints.textContent = user.ecoPoints;
+    els.statTotalChallenges.textContent = (user.completedChallenges || []).length;
+    els.statStreak.textContent = `${st} 🔥`;
+    els.statRank.textContent = `#${userRank(user)}`;
+    els.profileBadgeCount.textContent = user.badges.length;
+
+    els.badgeList.innerHTML = user.badges
+      .map((b) => `<span class="badge ${b === user.justUnlockedBadge ? "badge-pop" : ""}">${b}</span>`)
+      .join("");
+    setTimeout(() => {
+      delete user.justUnlockedBadge;
+    }, 800);
+
+    els.avatarOptions.innerHTML = AVATARS.map(
+      (a) =>
+        `<button class="avatar-choice ${user.avatar === a ? "active" : ""}" data-avatar="${a}" type="button">${a}</button>`
+    ).join("");
+
+    const progress = user.weeklyProgress || {};
+    els.challengeList.innerHTML = store.challenges
+      .map((c, index) => {
+        const done = Boolean(progress[index]);
+        return `
+      <div class="challenge-row">
+        <button class="check-item ${done ? "done" : ""}" data-index="${index}" type="button">
+          <span class="check-mark">${done ? "✓" : ""}</span>
+          <span>${c}</span>
+        </button>
+        ${
+          done
+            ? `<button type="button" class="ghost-btn small-btn" data-photo-proof="${index}">📸 Aggiungi Foto Prova</button>`
+            : ""
+        }
+      </div>`;
+      })
+      .join("");
+
+    const allDone = store.challenges.every((_, index) => progress[index]);
+    els.challengeCongrats.classList.toggle("hidden", !allDone);
+
+    const history = user.weeklyHistory || [0, 0, 0, 0];
+    const maxValue = Math.max(...history, 10);
+    els.progressChart.innerHTML = history
+      .map(
+        (value, index) => `
+      <div class="bar-wrap">
+        <div class="bar-value">${value}</div>
+        <div class="bar" style="height:${(value / maxValue) * 160 + 20}px"></div>
+        <div class="bar-label">Settimana ${index + 1}</div>
+      </div>`
+      )
+      .join("");
+
+    const ranked = rankedStudents();
+    const topUsers = ranked.slice(0, 5);
+    const inTop = topUsers.some((item) => item.id === user.id);
+    const ur = userRank(user);
+
+    const rowHtml = (item, rank, highlight) => `
+    <div class="leaderboard-item ${item.id === user.id || highlight ? "current-user" : ""}">
+      <div>
+        <strong>#${rank}</strong>
+        <button type="button" class="link-btn public-profile-btn" data-profile="${item.id}" style="font-weight:800;font-size:16px;margin-left:4px">${item.name}</button>
+        <p class="muted">${item.className}</p>
+      </div>
+      <strong>${item.ecoPoints} pt</strong>
+    </div>`;
+
+    let html = topUsers.map((item, index) => rowHtml(item, index + 1)).join("");
+    if (!inTop && ur > 0) {
+      html += `<p class="muted leaderboard-gap">La tua posizione</p>${rowHtml(user, ur, true)}`;
+    }
+    els.leaderboardList.innerHTML = html;
+
+    renderClassLeaderboard();
+    renderFact();
+    renderGlossary();
+    renderCalendarForUser(user);
+    renderNotifUI("user", user.id, els.notifBadgeUser, els.notifDropdownUser);
+
+    els.announcementList.innerHTML = store.announcements
+      .map(
+        (item) => `
+    <article class="announcement-item">
+      <div>
+        <strong>${item.title}</strong>
+        <p>${item.text}</p>
+      </div>
+      <span class="muted">${item.date}</span>
+    </article>`
+      )
+      .join("");
+
+    renderActionGallery(els.actionGallery);
+    renderBlogList();
+    startDailyTimer();
+
+    persist();
+  }
+
+  function renderParentDashboard(parent) {
+    const child = getLinkedChild(parent);
+    els.parentNavName.textContent = parent.name;
+    renderNotifUI("parent", parent.id, els.notifBadgeParent, els.notifDropdownParent);
+
+    if (!child) {
+      els.parentChildName.textContent = "Studente non trovato";
+      els.parentChildClass.textContent = "Verifica l’email collegata in amministrazione.";
+      els.parentChildAvatar.textContent = "❓";
+      els.parentChildPoints.textContent = "—";
+      els.parentChildLevel.textContent = "—";
+      els.parentLevelBar.style.width = "0%";
+      els.parentLevelSub.textContent = "";
+      els.parentBadgeList.innerHTML = "";
+      els.parentChallengesList.innerHTML = "";
+      return;
+    }
+
+    syncBadges(child);
+    persist();
+
+    els.parentChildAvatar.textContent = child.avatar;
+    els.parentChildName.textContent = child.name;
+    els.parentChildClass.textContent = `Classe: ${child.className}`;
+    els.parentChildPoints.textContent = child.ecoPoints;
+    const L = getLevelInfo(child.ecoPoints);
+    els.parentChildLevel.textContent = L.label;
+    const pr = levelProgress(child.ecoPoints);
+    els.parentLevelBar.style.width = `${pr.pct}%`;
+    els.parentLevelSub.textContent = pr.sub;
+
+    els.parentBadgeList.innerHTML = (child.badges || [])
+      .map((b) => `<span class="badge">${b}</span>`)
+      .join("") || `<span class="muted">Nessun badge</span>`;
+
+    const list = child.completedChallenges || [];
+    els.parentChallengesList.innerHTML = list.length
+      ? list
+          .map(
+            (c) => `
+      <div class="announcement-item">
+        <div><strong>${c.challenge}</strong><p class="muted" style="margin:4px 0 0;font-size:13px">${c.date}</p></div>
+      </div>`
+          )
+          .join("")
+      : `<p class="muted">Nessuna sfida completata registrata.</p>`;
+  }
+
+  function animateValue(element, endValue) {
+    let value = 0;
+    const step = Math.max(1, Math.ceil(endValue / 25));
+    const timer = setInterval(() => {
+      value += step;
+      if (value >= endValue) {
+        value = endValue;
+        clearInterval(timer);
+      }
+      element.textContent = value;
+    }, 24);
+  }
+
+  function renderAdminDashboard() {
+    touchEcoHistory();
+    const users = store.users;
+    const regularUsers = users.filter((u) => isStudentRole(u));
+    const today = new Date().toLocaleDateString("it-IT");
+    const totalCompletedToday = regularUsers.reduce(
+      (sum, u) => sum + (u.completedChallenges || []).filter((item) => item.date === today).length,
+      0
+    );
+    const totalPoints = users.reduce((sum, u) => sum + (u.ecoPoints || 0), 0);
+
+    const statData = [
+      ["Utenti registrati", users.length],
+      ["Sfide completate oggi", totalCompletedToday],
+      ["Eco-Points assegnati", totalPoints],
+      ["Annunci pubblicati", store.announcements.length]
+    ];
+
+    els.adminStats.innerHTML = statData
+      .map(
+        ([label], index) => `
+      <div class="stat-card io-reveal">
+        <span>${label}</span>
+        <strong data-stat-index="${index}">0</strong>
+      </div>`
+      )
+      .join("");
+
+    els.adminStats.querySelectorAll("[data-stat-index]").forEach((node) => {
+      animateValue(node, statData[Number(node.dataset.statIndex)][1]);
+    });
+
+    const adm = getCurrentUser();
+    if (adm) renderNotifUI("admin", adm.id, els.notifBadgeAdmin, els.notifDropdownAdmin);
+
+    els.userTableBody.innerHTML = users
+      .map(
+        (u) => `
+      <tr>
+        <td>${u.name}</td>
+        <td>${u.email}</td>
+        <td>${u.className}</td>
+        <td>${u.ecoPoints}</td>
+        <td>${u.role}</td>
+        <td>
+          <div class="table-actions">
+            <button class="action-btn" data-edit-user="${u.id}" title="Modifica">✏️</button>
+            <button class="action-btn" data-delete-user="${u.id}" title="Elimina">🗑️</button>
+          </div>
+        </td>
+      </tr>`
+      )
+      .join("");
+
+    els.adminChallenges.innerHTML = store.challenges
+      .map(
+        (c, index) => `
+      <div class="leaderboard-item">
+        <span>${index + 1}. ${c}</span>
+        <button class="ghost-btn small-btn" data-edit-challenge="${index}">Modifica</button>
+      </div>`
+      )
+      .join("");
+
+    els.plannedChallengesText.value = (store.plannedCalendarLines || []).join("\n");
+
+    els.adminAnnouncements.innerHTML = store.announcements
+      .map(
+        (item) => `
+      <article class="announcement-item">
+        <div>
+          <strong>${item.title}</strong>
+          <p>${item.text}</p>
+        </div>
+        <div class="table-actions">
+          <span class="muted">${item.date}</span>
+          <button class="action-btn" data-delete-announcement="${item.id}">🗑️</button>
+        </div>
+      </article>`
+      )
+      .join("");
+
+    els.reportTableBody.innerHTML = regularUsers
+      .map(
+        (u) => `
+      <tr>
+        <td>${u.name}</td>
+        <td>${u.className}</td>
+        <td>${u.ecoPoints}</td>
+        <td>${weeklyProgressLabel(u)}</td>
+        <td>${(u.completedChallenges || []).length}</td>
+      </tr>`
+      )
+      .join("");
+
+    /* Chart.js */
+    const byClass = new Map();
+    regularUsers.forEach((u) => {
+      const k = u.className || "—";
+      const n = (u.completedChallenges || []).length;
+      byClass.set(k, (byClass.get(k) || 0) + n);
+    });
+    const labels = [...byClass.keys()];
+    const pieData = [...byClass.values()];
+    const dark = document.documentElement.getAttribute("data-theme") === "dark";
+    const tick = dark ? "#cfe6d4" : "#18311f";
+    const grid = dark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)";
+
+    const pieCtx = document.getElementById("chartPieClasses");
+    const lineCtx = document.getElementById("chartLineEco");
+    if (typeof Chart !== "undefined" && pieCtx && lineCtx) {
+      if (chartPie) chartPie.destroy();
+      if (chartLine) chartLine.destroy();
+      chartPie = new Chart(pieCtx, {
+        type: "pie",
+        data: {
+          labels: labels.length ? labels : ["Nessun dato"],
+          datasets: [
+            {
+              data: labels.length ? pieData : [1],
+              backgroundColor: ["#1a5c2a", "#e8580a", "#2f8a45", "#ff9a56", "#4a7c59", "#c94d00"]
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: tick } } }
+        }
+      });
+      const hist = store.ecoHistory4w || [0, 0, 0, 0];
+      chartLine = new Chart(lineCtx, {
+        type: "line",
+        data: {
+          labels: ["Settimana 1", "Settimana 2", "Settimana 3", "Settimana 4"],
+          datasets: [
+            {
+              label: "Eco-Points totali (simulato)",
+              data: hist,
+              borderColor: "#e8580a",
+              backgroundColor: "rgba(232, 88, 10, 0.15)",
+              fill: true,
+              tension: 0.35
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { ticks: { color: tick }, grid: { color: grid } },
+            y: { ticks: { color: tick }, grid: { color: grid } }
+          },
+          plugins: { legend: { labels: { color: tick } } }
+        }
+      });
+    }
+
+    renderAdminPhotoModeration();
+  }
+
+  function route() {
+    clearDailyTimer();
+    notifOpen = { user: false, parent: false, admin: false };
+    document.querySelectorAll(".notif-dropdown").forEach((d) => d.classList.remove("open"));
+    const user = getCurrentUser();
+    if (!user) {
+      showView(els.loginView);
+      return;
+    }
+    if (user.role === "admin") {
+      renderAdminDashboard();
+      showView(els.adminView);
+      return;
+    }
+    if (user.role === "parent") {
+      renderParentDashboard(user);
+      showView(els.parentView);
+      return;
+    }
+    renderUserDashboard(user);
+    renderQuiz();
+    showView(els.userView);
+  }
+
+  function login(email, password) {
+    const u = store.users.find((x) => x.email === email && x.password === password);
+    if (!u) return false;
+    setSession(u.id);
+    return true;
+  }
+
+  function logout() {
+    clearSession();
+    route();
+  }
+
+  function updateUserChallenge(index) {
+    const user = getCurrentUser();
+    if (!user || !isStudentRole(user)) return;
+    user.weeklyProgress ||= {};
+    if (user.weeklyProgress[index]) return;
+    user.weeklyProgress[index] = true;
+    user.ecoPoints += 10;
+    user.completedChallenges ||= [];
+    user.completedChallenges.push({
+      challenge: store.challenges[index],
+      date: new Date().toLocaleDateString("it-IT")
+    });
+    user.weeklyHistory ||= [0, 0, 0, 0];
+    user.weeklyHistory[user.weeklyHistory.length - 1] += 10;
+    const k = todayKey();
+    user.activityByDay ||= {};
+    user.activityByDay[k] = (user.activityByDay[k] || 0) + 1;
+    syncBadges(user);
+    checkLevelUp(user);
+    persist();
+    route();
+  }
+
+  function setAvatar(avatar) {
+    const user = getCurrentUser();
+    if (!user || !isStudentRole(user)) return;
+    user.avatar = avatar;
+    persist();
+    route();
+  }
+
+  function saveClass() {
+    const user = getCurrentUser();
+    if (!user || !isStudentRole(user)) return;
+    user.className = els.classEditInput.value.trim() || user.className;
+    persist();
+    route();
+  }
+
+  function openUserModal(user) {
+    els.userForm.reset();
+    els.userFormError.classList.add("hidden");
+    els.userId.value = user?.id || "";
+    els.modalTitle.textContent = user ? "Modifica Utente" : "Aggiungi Utente";
+    els.userName.value = user?.name || "";
+    els.userEmail.value = user?.email || "";
+    els.userPassword.value = "";
+    els.userPassword.required = !user;
+    els.userPassword.placeholder = user ? "Lascia vuoto per non modificare (min. 6 caratteri)" : "Password (min. 6 caratteri)";
+    els.userClass.value = user?.className || "";
+    els.userRole.value = user?.role || "user";
+    els.linkedStudentEmail.value = user?.linkedStudentEmail || "";
+    toggleLinkedField();
+    els.userModal.classList.remove("hidden");
+  }
+
+  function toggleLinkedField() {
+    const isP = els.userRole.value === "parent";
+    els.linkedStudentWrap.classList.toggle("hidden", !isP);
+    if (isP) els.linkedStudentEmail.required = true;
+    else els.linkedStudentEmail.required = false;
+  }
+
+  function closeUserModal() {
+    els.userModal.classList.add("hidden");
+  }
+
+  function validateUserForm(email, password) {
+    if (!/\S+@\S+\.\S+/.test(email)) return "Inserisci un'email valida.";
+    if (password.length < 6) return "La password deve contenere almeno 6 caratteri.";
+    return "";
+  }
+
+  function saveUserFromModal(event) {
+    event.preventDefault();
+    const id = els.userId.value;
+    const passwordInput = els.userPassword.value.trim();
+    const existing = id ? store.users.find((x) => x.id === id) : null;
+    const password = id && !passwordInput ? existing.password : passwordInput;
+    const role = els.userRole.value;
+    const linked = els.linkedStudentEmail.value.trim().toLowerCase();
+    if (role === "parent" && !linked) {
+      els.userFormError.textContent = "Indica l'email dello studente collegato.";
+      els.userFormError.classList.remove("hidden");
+      return;
+    }
+    const payload = {
+      name: els.userName.value.trim(),
+      email: els.userEmail.value.trim().toLowerCase(),
+      password,
+      className: els.userClass.value.trim() || "—",
+      role,
+      linkedStudentEmail: role === "parent" ? linked : "",
+      avatar: role === "parent" ? "👩" : role === "capoclass" ? "🌿" : "🌱"
+    };
+    const validationError = validateUserForm(payload.email, payload.password);
+    const emailExists = store.users.some((u) => u.email === payload.email && u.id !== id);
+    if (validationError || emailExists) {
+      els.userFormError.textContent = validationError || "Email già utilizzata.";
+      els.userFormError.classList.remove("hidden");
+      return;
+    }
+
+    if (id) {
+      const u = store.users.find((x) => x.id === id);
+      Object.assign(u, payload, { avatar: u.avatar });
+    } else {
+      store.users.push({
+        id: crypto.randomUUID(),
+        ecoPoints: 0,
+        badges: [],
+        weeklyProgress: {},
+        weeklyHistory: [0, 0, 0, 0],
+        completedChallenges: [],
+        activityByDay: {},
+        lastNotifiedLevel: -1,
+        quizRewardMonth: "",
+        ecoTeam: "",
+        ...payload
+      });
+    }
+
+    persist();
+    closeUserModal();
+    route();
+  }
+
+  function deleteUser(userId) {
+    const current = getCurrentUser();
+    if (current?.id === userId) return;
+    store.users = store.users.filter((u) => u.id !== userId);
+    persist();
+    route();
+  }
+
+  function editChallenge(index) {
+    const value = window.prompt("Modifica il testo della sfida", store.challenges[index]);
+    if (!value || !value.trim()) return;
+    store.challenges[index] = value.trim();
+    persist();
+    route();
+  }
+
+  function resetWeeklyProgress() {
+    if (!window.confirm("Resettare i progressi della sfida settimanale per tutti gli utenti?")) return;
+    store.users.forEach((u) => {
+      u.weeklyProgress = {};
+      u.weeklyHistory ||= [0, 0, 0, 0];
+      u.weeklyHistory = [...u.weeklyHistory.slice(-3), 0];
+    });
+    persist();
+    route();
+  }
+
+  function savePlanned() {
+    const lines = els.plannedChallengesText.value
+      .split("\n")
+      .map((l) => l.trim())
+      .filter(Boolean);
+    store.plannedCalendarLines = lines.length ? lines : [...store.challenges];
+    persist();
+    alert("Pianificazione calendario salvata.");
+    route();
+  }
+
+  function addAnnouncement(event) {
+    event.preventDefault();
+    store.announcements.unshift({
+      id: crypto.randomUUID(),
+      title: els.announcementTitle.value.trim(),
+      text: els.announcementText.value.trim(),
+      date: new Date().toLocaleDateString("it-IT")
+    });
+    notifyAllStudentsAndParents(`Nuovo annuncio: ${els.announcementTitle.value.trim()}`);
+    persist();
+    els.announcementForm.reset();
+    route();
+  }
+
+  function deleteAnnouncement(id) {
+    store.announcements = store.announcements.filter((item) => item.id !== id);
+    persist();
+    route();
+  }
+
+  function exportCsv() {
+    const rows = [
+      ["Nome", "Classe", "Eco-Points"],
+      ...store.users.filter((u) => isStudentRole(u)).map((u) => [u.name, u.className, u.ecoPoints])
+    ];
+    const csv = "\uFEFF" + rows.map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "zero-waste-school-report.csv";
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function quizMonthKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+  }
+
+  function submitQuiz() {
+    const user = getCurrentUser();
+    if (!user || !isStudentRole(user)) return;
+    let ok = 0;
+    QUIZ_Q.forEach((q, i) => {
+      if (quizSelections[i] === q.ok) ok++;
+    });
+    const pct = Math.round((ok / QUIZ_Q.length) * 100);
+    let msg = "";
+    if (pct >= 80) msg = "Sei un Guerriero Verde! 🌿";
+    else if (pct >= 60) msg = "Ottimo, stai sulla strada giusta! ♻️";
+    else if (pct >= 40) msg = "Puoi migliorare: piccoli gesti contano. 🌱";
+    else msg = "Riprova: ogni scelta conta per il pianeta. 🌍";
+
+    let bonus = "";
+    const mk = quizMonthKey();
+    if (pct > 60 && user.quizRewardMonth !== mk) {
+      user.ecoPoints += 20;
+      user.quizRewardMonth = mk;
+      bonus = "<br><strong>+20 Eco-Points</strong> (bonus mensile) guadagnati!";
+      pushNotif(user.id, "Hai superato il quiz green: +20 Eco-Points!");
+      syncBadges(user);
+      checkLevelUp(user);
+      persist();
+      patchUserPointsUI(user);
+      els.badgeList.innerHTML = user.badges
+        .map((b) => `<span class="badge ${b === user.justUnlockedBadge ? "badge-pop" : ""}">${b}</span>`)
+        .join("");
+      setTimeout(() => delete user.justUnlockedBadge, 800);
+    } else if (pct > 60) {
+      bonus = "<br><span class='muted'>Hai già ricevuto il bonus questo mese.</span>";
+    }
+
+    els.quizResult.innerHTML = `<strong>${pct}%</strong> risposte corrette. ${msg}${bonus}`;
+    els.quizResult.classList.remove("hidden");
+  }
+
+  function addCapoclassAnnouncement(e) {
+    e.preventDefault();
+    const u = getCurrentUser();
+    if (!u || u.role !== "capoclass") return;
+    const title = els.capoclassAnnTitle.value.trim();
+    const text = els.capoclassAnnText.value.trim();
+    if (!title || !text) return;
+    store.announcements.unshift({
+      id: crypto.randomUUID(),
+      title,
+      text,
+      date: new Date().toLocaleDateString("it-IT")
+    });
+    notifyAllStudentsAndParents(`Nuovo annuncio: ${title}`);
+    persist();
+    els.capoclassAnnouncementForm.reset();
+    route();
+  }
+
+  function registerUser(e) {
+    e.preventDefault();
+    const name = els.regName.value.trim();
+    const email = els.regEmail.value.trim().toLowerCase();
+    const password = els.regPassword.value.trim();
+    const className = els.regClass.value;
+    els.registerError.classList.add("hidden");
+    if (name.length < 2) {
+      els.registerError.textContent = "Inserisci un nome valido.";
+      els.registerError.classList.remove("hidden");
+      return;
+    }
+    const ve = validateUserForm(email, password);
+    if (ve) {
+      els.registerError.textContent = ve;
+      els.registerError.classList.remove("hidden");
+      return;
+    }
+    if (store.users.some((u) => u.email === email)) {
+      els.registerError.textContent = "Email già registrata.";
+      els.registerError.classList.remove("hidden");
+      return;
+    }
+    store.users.push({
+      id: crypto.randomUUID(),
+      name,
+      email,
+      password,
+      className,
+      role: "user",
+      avatar: "🌱",
+      ecoPoints: 0,
+      badges: [],
+      weeklyProgress: {},
+      weeklyHistory: [0, 0, 0, 0],
+      completedChallenges: [],
+      activityByDay: {},
+      lastNotifiedLevel: -1,
+      linkedStudentEmail: "",
+      quizRewardMonth: "",
+      ecoTeam: ""
+    });
+    persist();
+    els.registerForm.reset();
+    showView(els.loginView);
+    alert("Registrazione completata! Ora puoi accedere.");
+  }
+
+  function submitForgot(e) {
+    e.preventDefault();
+    els.forgotMsg.classList.remove("hidden");
+    els.forgotMsg.textContent =
+      "Se l'email è registrata, riceverai le istruzioni per il reset (funzione simulata).";
+  }
+
+  function openPhotoProofModal(index) {
+    const user = getCurrentUser();
+    if (!user || !isStudentRole(user)) return;
+    const progress = user.weeklyProgress || {};
+    if (!progress[index]) return;
+    els.photoChallengeIndex.value = String(index);
+    els.photoChallengeLabel.textContent = store.challenges[index];
+    els.photoFileInput.value = "";
+    els.photoProofModal.classList.remove("hidden");
+  }
+
+  function savePhotoProof() {
+    const user = getCurrentUser();
+    if (!user || !isStudentRole(user)) return;
+    const index = Number(els.photoChallengeIndex.value);
+    const file = els.photoFileInput.files?.[0];
+    if (!file || !file.type.startsWith("image/")) {
+      alert("Seleziona un'immagine valida.");
+      return;
+    }
+    if (file.size > 900000) {
+      alert("Immagine troppo grande (max ~900KB).");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      store.actionPhotos ||= [];
+      store.actionPhotos.unshift({
+        id: crypto.randomUUID(),
+        userId: user.id,
+        userName: user.name,
+        label: store.challenges[index] || `Sfida ${index + 1}`,
+        dataUrl: reader.result,
+        date: new Date().toLocaleString("it-IT")
+      });
+      persist();
+      els.photoProofModal.classList.add("hidden");
+      route();
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function printEcoReport() {
+    const user = getCurrentUser();
+    if (!user || !isStudentRole(user)) return;
+    const L = getLevelInfo(user.ecoPoints);
+    const st = streakCount(user.activityByDay || {});
+    const ch = (user.completedChallenges || [])
+      .map((c) => `<li>${c.challenge} — ${c.date}</li>`)
+      .join("");
+    els.printReport.innerHTML = `
+      <div style="font-family:Inter,sans-serif;padding:8px;border:2px solid #1a5c2a;border-radius:12px">
+        <h1 style="color:#1a5c2a;margin:0 0 8px">Zero Waste School — Report Eco</h1>
+        <p style="margin:4px 0"><strong>${user.name}</strong> · Classe ${user.className}</p>
+        <p style="margin:4px 0">Livello: ${L.label} · Eco-Points: <strong>${user.ecoPoints}</strong></p>
+        <p style="margin:4px 0">Streak: ${st} giorni 🔥</p>
+        <p style="margin:12px 0 4px;font-weight:700;color:#e8580a">Badge</p>
+        <p>${(user.badges || []).join(", ") || "—"}</p>
+        <p style="margin:12px 0 4px;font-weight:700;color:#e8580a">Sfide completate</p>
+        <ul style="margin:0;padding-left:20px">${ch || "<li>—</li>"}</ul>
+      </div>`;
+    els.printReport.classList.remove("hidden");
+    window.print();
+    els.printReport.classList.add("hidden");
+  }
+
+  function whatsappShareScore() {
+    const user = getCurrentUser();
+    if (!user || !isStudentRole(user)) return;
+    const text = encodeURIComponent(
+      `Sono ${user.name} su Zero Waste School! 🌿 Ho ${user.ecoPoints} Eco-Points — unisciti alle sfide green!`
+    );
+    window.open(`https://wa.me/?text=${text}`, "_blank");
+  }
+
+  function appendEcobotMessage(role, text) {
+    const div = document.createElement("div");
+    div.className = `msg ${role}`;
+    div.textContent = text;
+    els.ecobotMessages.appendChild(div);
+    els.ecobotMessages.scrollTop = els.ecobotMessages.scrollHeight;
+  }
+
+  function setEcobotTyping(on) {
+    let el = document.getElementById("ecobotTyping");
+    if (on) {
+      if (!el) {
+        el = document.createElement("div");
+        el.id = "ecobotTyping";
+        el.className = "msg bot";
+        el.innerHTML = '<span class="typing-dots"><span></span><span></span><span></span></span>';
+        els.ecobotMessages.appendChild(el);
+      }
+    } else if (el) el.remove();
+    els.ecobotMessages.scrollTop = els.ecobotMessages.scrollHeight;
+  }
+
+  async function sendEcobotMessage() {
+    const text = els.ecobotInput.value.trim();
+    if (!text) return;
+    els.ecobotInput.value = "";
+    const history = loadEcobotHistory();
+    history.push({ role: "user", content: text });
+    appendEcobotMessage("user", text);
+    saveEcobotHistory(history);
+
+    const apiKey = els.anthropicKeyInput.value.trim() || localStorage.getItem(ANTHROPIC_KEY_STORAGE) || "";
+    if (apiKey) localStorage.setItem(ANTHROPIC_KEY_STORAGE, apiKey);
+
+    const u = getCurrentUser();
+    const ctx =
+      u && isStudentRole(u)
+        ? ` Contesto utente: ${u.ecoPoints} Eco-Points (livelli: Seme 0-50, Germoglio 51-150, Albero fino a 299, Foresta 300+). Badge: Primo Passo (prima sfida), Settimana Verde (streak 7 giorni), Campione (1° in classifica), Esperto (100 pt). Suggerisci una sfida adatta e spiega i badge se chiesto.`
+        : "";
+
+    setEcobotTyping(true);
+    let reply = "";
+
+    if (!apiKey) {
+      setEcobotTyping(false);
+      reply = fallbackEcobotReply(text);
+    } else {
+      try {
+        const apiHistory = history
+          .filter((m) => m.role === "user" || m.role === "assistant")
+          .slice(-12)
+          .map((m) => ({ role: m.role, content: m.content }));
+        const res = await fetch("https://api.anthropic.com/v1/messages", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-api-key": apiKey,
+            "anthropic-version": "2023-06-01"
+          },
+          body: JSON.stringify({
+            model: "claude-sonnet-4-20250514",
+            max_tokens: 512,
+            system: ECOBOT_SYSTEM + ctx,
+            messages: apiHistory
+          })
+        });
+        const data = await res.json();
+        setEcobotTyping(false);
+        if (!res.ok) throw new Error(data.error?.message || res.statusText);
+        reply = data.content?.[0]?.text || "Ops, riprova tra poco! 🌱";
+      } catch (err) {
+        setEcobotTyping(false);
+        reply =
+          "Non riesco a contattare Claude (rete o CORS). Ti rispondo in modalità offline! 🌿 " +
+          fallbackEcobotReply(text);
+      }
+    }
+
+    history.push({ role: "assistant", content: reply });
+    saveEcobotHistory(history);
+    appendEcobotMessage("bot", reply);
+  }
+
+  function renderEcobotHistory() {
+    els.ecobotMessages.innerHTML = "";
+    loadEcobotHistory().forEach((m) => appendEcobotMessage(m.role === "user" ? "user" : "bot", m.content));
+  }
+
+  function initLoadingScreen() {
+    if (!els.loadingScreen) return;
+    setTimeout(() => els.loadingScreen.classList.add("hidden-load"), 2000);
+  }
+
+  function initLeafCanvas() {
+    const canvas = els.leafCanvas;
+    if (!canvas || !canvas.getContext) return;
+    const ctx = canvas.getContext("2d");
+    let w, h;
+    const leaves = Array.from({ length: 42 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      s: 0.5 + Math.random() * 0.9,
+      sp: 0.15 + Math.random() * 0.35,
+      rot: Math.random() * Math.PI * 2,
+      emoji: Math.random() > 0.35 ? "🍃" : "🌿"
+    }));
+    function resize() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener("resize", resize);
+    function frame() {
+      ctx.clearRect(0, 0, w, h);
+      ctx.globalAlpha = 0.45;
+      leaves.forEach((L) => {
+        L.y += L.sp * 0.0022;
+        L.rot += 0.012;
+        if (L.y > 1.08) L.y = -0.05;
+        const px = L.x * w;
+        const py = L.y * h;
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(L.rot);
+        ctx.font = `${18 * L.s}px Inter, sans-serif`;
+        ctx.fillText(L.emoji, 0, 0);
+        ctx.restore();
+      });
+      requestAnimationFrame(frame);
+    }
+    frame();
+  }
+
+  function initRipple() {
+    document.addEventListener(
+      "click",
+      (e) => {
+        const btn = e.target.closest(".primary-btn, .ghost-btn, .icon-btn, .password-toggle, .check-item, .quiz-option");
+        if (!btn || btn.closest("#ecobotPanel")) return;
+        const r = btn.getBoundingClientRect();
+        const dot = document.createElement("span");
+        dot.className = "ripple-dot";
+        const size = Math.max(r.width, r.height);
+        dot.style.width = dot.style.height = size + "px";
+        dot.style.left = e.clientX - r.left - size / 2 + "px";
+        dot.style.top = e.clientY - r.top - size / 2 + "px";
+        btn.appendChild(dot);
+        setTimeout(() => dot.remove(), 600);
+      },
+      true
+    );
+  }
+
+  function initPWA() {
+    const manifest = {
+      name: "Zero Waste School",
+      short_name: "ZeroWaste",
+      description: "Sfide eco e sostenibilità a scuola",
+      start_url: ".",
+      display: "standalone",
+      background_color: "#f0f4f0",
+      theme_color: "#1a5c2a",
+      icons: [
+        {
+          src: "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect fill="#1a5c2a" width="192" height="192" rx="32"/><text x="96" y="120" font-size="80" text-anchor="middle" fill="#fff">♻</text></svg>'),
+          sizes: "192x192",
+          type: "image/svg+xml",
+          purpose: "any maskable"
+        }
+      ]
+    };
+    const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+    const url = URL.createObjectURL(blob);
+    if (els.pwaManifestLink) {
+      els.pwaManifestLink.href = url;
+    }
+    const swCode = `
+      self.addEventListener('install', (e) => self.skipWaiting());
+      self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+      self.addEventListener('fetch', (e) => {});
+    `;
+    const swBlob = new Blob([swCode], { type: "application/javascript" });
+    const swUrl = URL.createObjectURL(swBlob);
+    if ("serviceWorker" in navigator && location.protocol !== "file:") {
+      navigator.serviceWorker.register(swUrl).catch(() => {});
+    }
+  }
+
+  let deferredPrompt = null;
+  function initInstallBanner() {
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+    if (localStorage.getItem(INSTALL_DISMISS_KEY)) return;
+    setTimeout(() => {
+      if (window.matchMedia("(display-mode: standalone)").matches) return;
+      if (els.installBanner) els.installBanner.classList.add("show");
+    }, 10000);
+  }
+
+  function fillRegisterClassSelect() {
+    if (!els.regClass) return;
+    els.regClass.innerHTML = CLASS_OPTIONS.map((c) => `<option value="${c}">${c}</option>`).join("");
+  }
+
+  /* ---------- Events ---------- */
+  els.loginForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const success = login(els.loginEmail.value.trim().toLowerCase(), els.loginPassword.value.trim());
+    els.loginError.classList.toggle("hidden", success);
+    if (success) {
+      els.loginForm.reset();
+      route();
+    }
+  });
+
+  els.togglePassword.addEventListener("click", () => {
+    const isPassword = els.loginPassword.type === "password";
+    els.loginPassword.type = isPassword ? "text" : "password";
+    els.togglePassword.textContent = isPassword ? "🙈" : "👁";
+    els.togglePassword.setAttribute("title", isPassword ? "Nascondi password" : "Mostra password");
+  });
+
+  els.refreshFactBtn.addEventListener("click", () => renderFact());
+  els.saveClassBtn.addEventListener("click", saveClass);
+  els.saveTeamBtn?.addEventListener("click", saveTeam);
+  els.blogForm?.addEventListener("submit", submitBlogPost);
+  els.printInfographicBtn?.addEventListener("click", printInfographicSummary);
+  els.savePlannedBtn.addEventListener("click", savePlanned);
+  els.userRole.addEventListener("change", toggleLinkedField);
+  els.capoclassAnnouncementForm?.addEventListener("submit", addCapoclassAnnouncement);
+  els.registerForm?.addEventListener("submit", registerUser);
+  els.showRegisterBtn?.addEventListener("click", () => showRegisterView());
+  els.backToLoginBtn?.addEventListener("click", () => showView(els.loginView));
+  els.showForgotBtn?.addEventListener("click", () => {
+    els.forgotModal?.classList.remove("hidden");
+    els.forgotMsg?.classList.add("hidden");
+  });
+  els.forgotForm?.addEventListener("submit", submitForgot);
+  els.savePhotoProofBtn?.addEventListener("click", savePhotoProof);
+  els.downloadReportBtn?.addEventListener("click", printEcoReport);
+  els.whatsappShareBtn?.addEventListener("click", whatsappShareScore);
+  els.dismissInstallBtn?.addEventListener("click", () => {
+    els.installBanner?.classList.remove("show");
+    localStorage.setItem(INSTALL_DISMISS_KEY, "1");
+  });
+  els.installAppBtn?.addEventListener("click", async () => {
+    if (!deferredPrompt) {
+      alert("L’installazione è disponibile dal menu del browser (Aggiungi a schermata Home).");
+      return;
+    }
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    els.installBanner?.classList.remove("show");
+  });
+  els.ecobotToggle?.addEventListener("click", () => {
+    els.ecobotPanel?.classList.toggle("open");
+    if (els.ecobotPanel?.classList.contains("open")) {
+      const key = localStorage.getItem(ANTHROPIC_KEY_STORAGE);
+      if (key && els.anthropicKeyInput) els.anthropicKeyInput.value = key;
+      const hist = loadEcobotHistory();
+      if (!hist.length) {
+        const welcome =
+          "Ciao! 🌱 Sono EcoBot, il tuo assistente verde! Chiedimi qualsiasi cosa su sostenibilità, riciclo o i Goal dell'Agenda 2030!";
+        appendEcobotMessage("bot", welcome);
+        saveEcobotHistory([{ role: "assistant", content: welcome }]);
+      } else renderEcobotHistory();
+    }
+  });
+  els.ecobotClose?.addEventListener("click", () => els.ecobotPanel?.classList.remove("open"));
+  els.ecobotSend?.addEventListener("click", () => sendEcobotMessage());
+  els.ecobotInput?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      sendEcobotMessage();
+    }
+  });
+  els.anthropicKeyInput?.addEventListener("change", () => {
+    const v = els.anthropicKeyInput.value.trim();
+    if (v) localStorage.setItem(ANTHROPIC_KEY_STORAGE, v);
+  });
+
+  document.addEventListener("click", (e) => {
+    if (e.target.closest(".notif-wrap")) return;
+    notifOpen = { user: false, parent: false, admin: false };
+    document.querySelectorAll(".notif-dropdown").forEach((d) => d.classList.remove("open"));
+  });
+
+  els.notifToggleUser?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const u = getCurrentUser();
+    if (!u || !isStudentRole(u)) return;
+    toggleNotifDrop("user", u.id, els.notifBadgeUser, els.notifDropdownUser);
+  });
+  els.notifToggleParent?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const u = getCurrentUser();
+    if (!u || u.role !== "parent") return;
+    toggleNotifDrop("parent", u.id, els.notifBadgeParent, els.notifDropdownParent);
+  });
+  els.notifToggleAdmin?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const u = getCurrentUser();
+    if (!u || u.role !== "admin") return;
+    toggleNotifDrop("admin", u.id, els.notifBadgeAdmin, els.notifDropdownAdmin);
+  });
+
+  els.themeToggleUser?.addEventListener("click", toggleTheme);
+  els.themeToggleParent?.addEventListener("click", toggleTheme);
+  els.themeToggleAdmin?.addEventListener("click", toggleTheme);
+
+  document.addEventListener("click", (e) => {
+    const logoutButton = e.target.closest('[data-action="logout"]');
+    if (logoutButton) logout();
+
+    const challengeButton = e.target.closest("[data-index]");
+    if (challengeButton) updateUserChallenge(Number(challengeButton.dataset.index));
+
+    const avatarButton = e.target.closest("[data-avatar]");
+    if (avatarButton) setAvatar(avatarButton.dataset.avatar);
+
+    const editUserButton = e.target.closest("[data-edit-user]");
+    if (editUserButton) {
+      const u = store.users.find((x) => x.id === editUserButton.dataset.editUser);
+      openUserModal(u);
+    }
+
+    const deleteUserButton = e.target.closest("[data-delete-user]");
+    if (deleteUserButton) deleteUser(deleteUserButton.dataset.deleteUser);
+
+    const editChallengeButton = e.target.closest("[data-edit-challenge]");
+    if (editChallengeButton) editChallenge(Number(editChallengeButton.dataset.editChallenge));
+
+    const deleteAnnouncementButton = e.target.closest("[data-delete-announcement]");
+    if (deleteAnnouncementButton) deleteAnnouncement(deleteAnnouncementButton.dataset.deleteAnnouncement);
+
+    const gloss = e.target.closest(".glossary-card");
+    if (gloss) gloss.classList.toggle("open");
+
+    const qbtn = e.target.closest(".quiz-option");
+    if (qbtn) {
+      const qi = Number(qbtn.dataset.q);
+      const oi = Number(qbtn.dataset.o);
+      quizSelections[qi] = oi;
+      qbtn.parentElement.querySelectorAll(".quiz-option").forEach((b) => b.classList.remove("selected"));
+      qbtn.classList.add("selected");
+    }
+
+    if (e.target.id === "quizSubmitBtn" || e.target.closest("#quizSubmitBtn")) submitQuiz();
+
+    const pub = e.target.closest(".public-profile-btn");
+    if (pub?.dataset.profile) openPublicProfile(pub.dataset.profile);
+
+    const photoBtn = e.target.closest("[data-photo-proof]");
+    if (photoBtn) openPhotoProofModal(Number(photoBtn.dataset.photoProof));
+
+    const delPh = e.target.closest("[data-delete-photo]");
+    if (delPh && getCurrentUser()?.role === "admin") {
+      store.actionPhotos = (store.actionPhotos || []).filter((p) => p.id !== delPh.dataset.deletePhoto);
+      persist();
+      route();
+    }
+
+    const mapPt = e.target.closest(".map-point");
+    if (mapPt && document.getElementById("userView")?.classList.contains("active")) {
+      const t = mapPt.getAttribute("data-map-title") || "Punto raccolta";
+      const d = mapPt.getAttribute("data-map-desc") || "";
+      alert(`${t}\n\n${d}`);
+    }
+
+    if (e.target.matches("[data-close-modal='true']")) closeUserModal();
+    if (e.target.matches("[data-close-forgot='true']")) els.forgotModal?.classList.add("hidden");
+    if (e.target.matches("[data-close-public='true']")) els.publicProfileModal?.classList.add("hidden");
+    if (e.target.matches("[data-close-photo='true']")) els.photoProofModal?.classList.add("hidden");
+  });
+
+  els.openUserModal.addEventListener("click", () => openUserModal(null));
+  els.userForm.addEventListener("submit", saveUserFromModal);
+  els.announcementForm.addEventListener("submit", addAnnouncement);
+  els.exportCsvBtn.addEventListener("click", exportCsv);
+  els.resetWeekBtn.addEventListener("click", resetWeeklyProgress);
+
+  window.addEventListener("scroll", updateScrollBar, { passive: true });
+  window.addEventListener("resize", updateScrollBar);
+
+  fillRegisterClassSelect();
+  initLoadingScreen();
+  initLeafCanvas();
+  initRipple();
+  initPWA();
+  initInstallBanner();
+  if (els.anthropicKeyInput) {
+    const k = localStorage.getItem(ANTHROPIC_KEY_STORAGE);
+    if (k) els.anthropicKeyInput.value = k;
+  }
+
+  initTheme();
+  syncThemeIcons();
+  route();
+})();
+
+</script>
+</body>
+</html>
